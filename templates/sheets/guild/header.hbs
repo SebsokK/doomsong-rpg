@@ -1,0 +1,16 @@
+<header class="gs-head">
+  <img class="gs-emblem" src="{{actor.img}}" alt="{{actor.name}}" {{#if editable}}data-action="editImage" data-edit="img" data-tooltip="Change the guild’s emblem"{{/if}}>
+  <div class="gs-names">
+    <span class="gs-kicker">Guild</span>
+    <input class="gs-name blackletter {{nameSize}}" type="text" name="name" value="{{actor.name}}" placeholder="Guild Name" aria-label="Guild name" {{disabled (not editable)}}>
+    <div class="gs-tally">
+      <span><b>{{counts.active}}</b> active {{#if (eq counts.active 1)}}member{{else}}members{{/if}}</span>
+      {{#if counts.fallen}}<span><i class="fa-solid fa-cross" inert></i> <b>{{counts.fallen}}</b> fallen</span>{{/if}}
+      {{#each badges}}<span class="gs-badge" data-tooltip="{{title}}">{{abbr}}</span>{{/each}}
+    </div>
+  </div>
+  <div class="gs-fields">
+    <label class="hfield"><b>Purpose</b><input type="text" name="system.purpose" value="{{system.purpose}}" placeholder="Turn a profit…" {{disabled (not editable)}}></label>
+    <label class="hfield"><b>Hierarchy</b><input type="text" name="system.hierarchy" value="{{system.hierarchy}}" placeholder="How leaders are chosen" {{disabled (not editable)}}></label>
+  </div>
+</header>

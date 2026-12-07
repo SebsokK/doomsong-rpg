@@ -1,0 +1,126 @@
+<div class="lp-shell">
+{{#unless started}}
+  <section class="lp-page lp-ready">
+    <header class="lp-title"><h1 class="blackletter">Life Paths</h1></header>
+    <div class="lp-flavour"><p>Every member of the Guild came from somewhere. Follow your life from your birth to the day you stood at the Guild’s threshold: each path asks you a question, the dice answer it, and your choices lead you to the next.</p></div>
+    <ul class="lp-steps">
+      <li><span class="sc">Get ready.</span> Your maximum toughness and footing are set to 4 and your xp to 0.</li>
+      <li><span class="sc">Follow the paths.</span> Choose a trait when offered one, roll on each table, then click what the result gives you: traits, abilities and gear are taken from the compendia and added to {{actor.name}}. If you would gain a trait or ability you already have, you gain 2xp instead.</li>
+      <li><span class="sc">Choose where to go.</span> A result may send you to a new path; otherwise pick one in the Paths box at the bottom of the page.</li>
+      <li><span class="sc">Join the Guild.</span> The last path asks for a defining trait, a nickname and your signature.</li>
+    </ul>
+    <div class="lp-begin">
+      <button type="button" class="lp-big" data-action="begin"><i class="fa-solid fa-feather-pointed" inert></i> Begin with your Origin</button>
+    </div>
+  </section>
+{{else if missing}}
+  <section class="lp-page {{#if final}}lp-final{{/if}}"><p class="lp-missing">The path “{{missing}}” is not in the registered life paths.</p>
+    <button type="button" data-action="back">Go back</button> <button type="button" data-action="restart">Start again</button></section>
+{{else}}
+  <nav class="lp-journey">
+    <ol>{{#each journey}}<li class="{{#if current}}current{{/if}}">{{name}}</li>{{/each}}</ol>
+    <span class="lp-tools">
+      {{#if fate}}<span class="lp-fate {{fate}}" data-tooltip="Sea-born: you roll two dice on every table and resolve the {{#if (eq fate "crest")}}higher{{else}}lower{{/if}}"><img src="{{lookup assets fate}}" alt=""></span>{{/if}}
+      <button type="button" class="icon fa-solid fa-arrow-left" data-action="back" data-tooltip="Back to the previous path" {{disabled (not canGoBack)}}></button>
+      <button type="button" class="icon fa-solid fa-user" data-action="openSheet" data-tooltip="Open the character sheet"></button>
+      <button type="button" class="icon fa-solid fa-rotate-left" data-action="restart" data-tooltip="Make a new character"></button>
+    </span>
+  </nav>
+
+  <section class="lp-page {{#if final}}lp-final{{/if}}">
+    <header class="lp-title">
+      {{#if path.artTitle}}<h1 class="lp-hidden">{{path.name}}</h1>{{else}}<h1 class="blackletter">{{path.name}}</h1>{{/if}}
+      {{#if path.page}}<span class="lp-ref">{{#if path.book}}{{path.book}}{{else}}Doomsong{{/if}}, p. {{path.page}}</span>{{/if}}
+    </header>
+
+    {{#if path.img}}<div class="lp-art {{path.art}}"><img src="{{path.img}}" alt=""></div>{{/if}}
+
+    {{#if path.intro}}<div class="lp-flavour {{#if path.dead}}grim{{/if}}"><p>{{{path.intro}}}</p></div>{{/if}}
+
+    {{#each path.grants}}<p class="lp-grant">{{#if label}}<span class="sc">{{label}}</span> {{/if}}{{{text}}}</p>{{/each}}
+
+    {{#if traits}}
+    <div class="lp-traits">
+      <span class="lp-traits-label sc">{{traitsLabel}}</span>
+      <div class="lp-trait-row">
+        {{#each traits}}
+          {{#unless @first}}<span class="lp-or">or</span>{{/unless}}
+          <button type="button" class="lp-trait {{#if chosen}}chosen{{/if}} {{#if other}}other{{/if}}" data-action="chooseTrait" data-index="{{index}}"
+            {{#if tip}}data-tooltip-html="{{tip}}" data-tooltip-class="ds-lp-tooltip" data-tooltip-direction="DOWN"{{/if}}>
+            {{#each names}}<span>{{this}}</span>{{/each}}
+            {{#if chosen}}<i class="fa-solid fa-check" inert></i>{{/if}}
+          </button>
+        {{/each}}
+      </div>
+    </div>
+    {{/if}}
+
+    {{#each path.grantsAfter}}<p class="lp-grant">{{#if label}}<span class="sc">{{label}}</span> {{/if}}{{{text}}}</p>{{/each}}
+
+    {{#if path.choice}}<p class="lp-choice">{{{path.choice}}}</p>{{/if}}
+
+    {{#each tables}}
+    <section class="lp-table {{#if dim}}dim{{/if}}" data-table="{{index}}">
+      {{#if prompt}}<header class="lp-prompt">{{#if coinImg}}<img src="{{coinImg}}" alt="">{{/if}}<em>{{{prompt}}}</em></header>{{/if}}
+      <div class="lp-roll-bar">
+        <button type="button" class="lp-roll" data-action="roll" data-table="{{index}}"><i class="fa-solid fa-dice-six" inert></i> Roll</button>
+        {{#if rolls}}<span class="lp-rolled">Rolled {{rolls}}</span>{{/if}}
+        <span class="lp-hint">{{#if choose}}Roll or choose a row.{{else}}Or click a row to choose it.{{/if}}</span>
+      </div>
+      <ol class="lp-rows">
+        {{#each rows}}
+        <li class="lp-row {{#if selected}}selected{{/if}} {{#if also}}also{{/if}}" data-action="pick" data-table="{{../index}}" data-row="{{index}}">
+          <span class="lp-n">{{#if die}}<img src="{{die}}" alt="{{range}}">{{else}}{{range}}{{/if}}</span>
+          <div class="lp-text">{{#if title}}<strong class="sc">{{title}}.</strong> {{/if}}{{{text}}}</div>
+        </li>
+        {{/each}}
+      </ol>
+      {{#if footer}}<p class="lp-footer">{{{footer}}}</p>{{/if}}
+    </section>
+    {{/each}}
+
+    {{#if path.after}}<p class="lp-choice">{{{path.after}}}</p>{{/if}}
+
+    {{#each path.notes}}<p class="lp-note">{{{this}}}</p>{{/each}}
+
+    {{#if path.names}}
+    <details class="lp-names">
+      <summary class="sc">Example names</summary>
+      <dl>{{#each path.names}}<dt class="sc">{{@key}}</dt><dd>{{#each this}}<span>{{this}}</span>{{/each}}</dd>{{/each}}</dl>
+    </details>
+    {{/if}}
+
+    {{#if dead}}
+    <section class="lp-dead">
+      <h2 class="blackletter">You are Dead</h2>
+      <p>Make a new character, starting with your Origin.</p>
+      <button type="button" class="lp-big" data-action="restart"><i class="fa-solid fa-skull" inert></i> Make a new character</button>
+    </section>
+    {{/if}}
+
+    {{#if complete}}
+    <section class="lp-joined">
+      {{#unless path.img}}<img src="{{assets.crossroads}}" alt="">{{/unless}}
+      <p class="blackletter">Welcome to the Guild</p>
+      <p>You are ready to begin.</p>
+    </section>
+    {{/if}}
+
+    {{#if paths.length}}
+    <section class="lp-paths">
+      <h2 class="blackletter">Paths</h2>
+      <ul>
+        {{#each paths}}
+        <li>
+          <button type="button" class="lp-path" data-action="goPath" data-path="{{id}}">
+            <span class="lp-path-line"><span class="lp-path-name">{{name}}</span><span class="lp-dots"></span><span class="lp-path-page">{{page}}</span></span>
+            {{#if blurb}}<em>{{blurb}}</em>{{/if}}
+          </button>
+        </li>
+        {{/each}}
+      </ul>
+    </section>
+    {{/if}}
+  </section>
+{{/unless}}
+</div>

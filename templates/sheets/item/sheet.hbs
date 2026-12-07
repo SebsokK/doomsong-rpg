@@ -1,0 +1,105 @@
+<div class="ds-item ds-item-{{item.type}}">
+  <header class="ds-item-head">
+    <img src="{{item.img}}" alt="" data-action="editImage" data-edit="img" data-tooltip="Change image">
+    <div>
+      <input class="blackletter" type="text" name="name" value="{{item.name}}" aria-label="Name" {{disabled (not editable)}}>
+      <span class="sc">{{typeLabel}}{{#if summary}} · {{summary}}{{/if}}</span>
+    </div>
+  </header>
+
+  <div class="ds-item-body">
+    {{#if isType.weapon}}
+    <div class="ds-fields">
+      <label>Damage
+        <select name="system.damageType">{{selectOptions damageTypes selected=system.damageType valueAttr="value" labelAttr="label"}}</select>
+      </label>
+      <label>Usefulness
+        <select name="system.bonus" data-dtype="Number">{{selectOptions bonusOptions selected=system.bonus valueAttr="value" labelAttr="label"}}</select>
+      </label>
+      <label>Material <input type="text" name="system.material" value="{{system.material}}"></label>
+    </div>
+    <div class="ds-strike-preview">
+      {{#each strikes}}<span class="{{#unless allowed}}no{{/unless}}">{{label}} Strike {{#if allowed}}<b>{{signed mod}}</b>{{else}}—{{/if}}</span>{{/each}}
+    </div>
+    {{/if}}
+
+    {{#if isType.armour}}
+    <div class="ds-fields">
+      <label class="ds-inline-check"><input type="checkbox" name="system.shield" {{checked system.shield}}> Shield</label>
+      {{#unless system.shield}}
+      <label>Extra protection <input type="number" name="system.bonus" value="{{system.bonus}}"></label>
+      <span class="ds-big-stat"><b class="blackletter">{{system.protection}}</b> protection</span>
+      {{/unless}}
+      <label>Material <input type="text" name="system.material" value="{{system.material}}"></label>
+    </div>
+    {{/if}}
+
+    {{#if properties}}
+    {{#unless system.shield}}
+    <h3 class="ds-ink-label">Properties</h3>
+    <div class="ds-prop-picker">
+      {{#each properties}}
+      <a class="ds-prop {{#if active}}good{{/if}}" data-action="toggleProperty" data-prop="{{id}}" data-tooltip="{{hint}}">{{label}}</a>
+      {{/each}}
+    </div>
+    {{/unless}}
+    {{/if}}
+
+    {{#if physical}}
+    <div class="ds-fields">
+      <label>Carried
+        <select name="system.location">{{selectOptions locations selected=system.location valueAttr="value" labelAttr="label"}}</select>
+      </label>
+      <label>Quantity <input type="number" name="system.quantity" value="{{system.quantity}}" min="0"></label>
+      <label>Slots <input type="number" name="system.slots" value="{{system.slots}}" min="0" max="2"></label>
+      {{#if isType.gear}}<label class="ds-inline-check"><input type="checkbox" name="system.consumable" {{checked system.consumable}}> Consumable</label>{{/if}}
+    </div>
+    {{/if}}
+
+    {{#if isType.trait}}
+    <div class="ds-fields">
+      <label class="ds-inline-check"><input type="checkbox" name="system.defining" {{checked system.defining}}> Defining trait</label>
+    </div>
+    {{/if}}
+
+    {{#if isType.ability}}
+    <div class="ds-fields">
+      <label>Level <input type="number" name="system.level" value="{{system.level}}" min="0"></label>
+      <label>Max level <input type="number" name="system.maxLevel" value="{{system.maxLevel}}" min="1" placeholder="none"></label>
+      <label>Source <input type="text" name="system.source" value="{{system.source}}" placeholder="Heresy, role…"></label>
+    </div>
+    {{/if}}
+
+    {{#if isType.condition}}
+    <div class="ds-fields">
+      <label>Kind
+        <select name="system.kind">{{selectOptions conditionKinds selected=system.kind valueAttr="value" labelAttr="label"}}</select>
+      </label>
+      {{#if (eq system.kind "disease")}}
+      <label>Stage <input type="number" name="system.disease.stage" value="{{system.disease.stage}}" min="1" {{#if system.disease.stages.length}}max="{{system.disease.stages.length}}"{{/if}}></label>
+      <label>Resist in (days) <input type="number" name="system.disease.nextCheck" value="{{system.disease.nextCheck}}" min="0"></label>
+      <label>Difficulty <input type="number" name="system.disease.resist" value="{{system.disease.resist}}" min="0"></label>
+      <label>Treatment table <input type="text" name="system.disease.treatment" value="{{system.disease.treatment}}" placeholder="Hare Pox: Treatment"></label>
+      {{else}}
+      <label>Location <input type="text" name="system.location" value="{{system.location}}" placeholder="left arm…"></label>
+      <label class="ds-inline-check"><input type="checkbox" name="system.onTheMend" {{checked system.onTheMend}}> On the Mend</label>
+      <label>Days left <input type="number" name="system.mendDays" value="{{system.mendDays}}" min="0"></label>
+      {{/if}}
+    </div>
+    {{#if diseaseStages.length}}
+    <ol class="ds-disease-stages">
+      {{#each diseaseStages}}
+      <li class="{{#if current}}current{{/if}}"><b>Stage {{n}}.</b> {{text}}</li>
+      {{/each}}
+    </ol>
+    {{/if}}
+    {{/if}}
+
+    <h3 class="ds-ink-label">Description</h3>
+    {{#if editable}}
+    <prose-mirror name="system.description" value="{{system.description}}" data-document-uuid="{{item.uuid}}" toggled>{{{descriptionHTML}}}</prose-mirror>
+    {{else}}
+    <div class="ds-prose">{{{descriptionHTML}}}</div>
+    {{/if}}
+  </div>
+</div>

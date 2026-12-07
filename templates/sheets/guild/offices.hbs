@@ -1,0 +1,22 @@
+<section class="tab gs-tab-offices {{tab.cssClass}}" data-group="primary" data-tab="offices">
+  <p class="ds-hint">Each Guild Role is held by one character at a time, and a character holds one role at most. The holder gains its abilities at the levels earlier holders reached; completing its tasks earns more.</p>
+  <ol class="gh-offices">
+    {{#each offices}}
+    <li class="{{#unless open}}locked{{/unless}} {{#if holder}}held{{/if}}" data-office="{{id}}" data-action="openOffice">
+      <i class="{{icon}} gh-off-icon" inert></i>
+      <div class="gh-off-body">
+        <b class="blackletter">{{name}}</b>
+        {{#if holder}}
+          <span class="gh-holder">{{#if holder.img}}<img src="{{holder.img}}" alt="">{{else}}<i class="fa-solid fa-user" inert></i>{{/if}} {{holder.name}}{{#if holder.npc}} <small>(NPC)</small>{{/if}}</span>
+        {{else if open}}
+          <span class="gh-vacant">Vacant{{#if trait}}: needs the {{trait}} trait{{/if}}</span>
+        {{else}}
+          <span class="gh-vacant"><i class="fa-solid fa-lock" inert></i> Needs the {{facility}}</span>
+        {{/if}}
+        {{#if abilities}}<small>{{abilities}}</small>{{/if}}
+      </div>
+      {{#if done}}<span class="gh-done" data-tooltip="Tasks completed">{{done}}</span>{{/if}}
+    </li>
+    {{/each}}
+  </ol>
+</section>

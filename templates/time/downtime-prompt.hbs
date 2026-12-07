@@ -1,0 +1,59 @@
+<div class="dtp-shell">
+  <header class="dtp-head">
+    <img src="{{c.img}}" alt="">
+    <div>
+      <h2 class="blackletter">{{c.name}}</h2>
+      <span class="sc">How do you spend your downtime?</span>
+    </div>
+  </header>
+
+  <ul class="dtp-tasks">
+    {{#each tasks}}
+    <li><a class="dtp-task {{#if sel}}selected{{/if}}" data-action="task" data-task="{{id}}" data-tooltip="{{hint}}">
+      <i class="{{icon}}" inert></i><span>{{label}}</span>
+    </a></li>
+    {{/each}}
+  </ul>
+
+  {{#if task}}
+  <section class="dtp-detail">
+    <p class="dtp-hint"><i class="{{task.icon}}" inert></i> <b>{{task.label}}.</b> {{task.hint}}</p>
+    {{#if isHobby}}
+      {{#if conditions.length}}
+      <select name="conditionId">{{#each conditions}}<option value="{{id}}" {{#if sel}}selected{{/if}}>Remove {{name}}</option>{{/each}}</select>
+      {{else}}<p class="dtp-note">You have no psychological condition to remove.</p>{{/if}}
+    {{/if}}
+    {{#if isSurgery}}
+      {{#if patients.length}}
+      <select name="patientId">{{#each patients}}<option value="{{id}}" {{#if sel}}selected{{/if}}>Operate on {{name}}</option>{{/each}}</select>
+      {{else}}<p class="dtp-note">Nobody has an injury to treat.</p>{{/if}}
+    {{/if}}
+    {{#if isProject}}
+      <input type="text" name="projectName" value="{{ch.projectName}}" placeholder="What are you working on?">
+      {{#if c.project}}<p class="dtp-note">{{c.project.days}} days left on {{c.project.name}}.</p>{{/if}}
+    {{/if}}
+    {{#if hasDetail}}{{#unless isProject}}<input type="text" name="detail" value="{{ch.detail}}" placeholder="Details for the GM">{{/unless}}{{/if}}
+  </section>
+  {{/if}}
+
+  <section class="dtp-needs">
+    {{#if host}}
+    <p class="dtp-note"><i class="fa-solid fa-bowl-food" inert></i> Your hosts provide the meal.</p>
+    {{else}}
+    <label><i class="fa-solid fa-bowl-food" inert></i>
+      <select name="eat">
+        <option value="">I do not eat</option>
+        {{#each rations}}<option value="{{id}}" {{#if sel}}selected{{/if}}>Eat: {{name}} ×{{quantity}}</option>{{/each}}
+      </select>
+    </label>
+    {{#if c.ateToday}}<p class="dtp-note">You already ate today.</p>{{/if}}
+    {{#unless rations.length}}<p class="dtp-note dtp-warn">You carry no rations: without a meal, you must endure at dawn.</p>{{/unless}}
+    {{/if}}
+    <label class="dtp-forgo"><input type="checkbox" name="forgo" {{checked ch.forgo}}> Forgo sleep <small>(your checks are focused, but you must endure at dawn)</small></label>
+  </section>
+
+  <footer class="dtp-footer">
+    <button type="button" data-action="pass"><i class="fa-solid fa-xmark" inert></i> Let the GM decide</button>
+    <button type="button" class="dtp-confirm" data-action="confirm" {{#unless ready}}disabled{{/unless}}><i class="fa-solid fa-check" inert></i> Confirm</button>
+  </footer>
+</div>

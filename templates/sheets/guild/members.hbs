@@ -1,0 +1,71 @@
+<section class="tab gs-tab-members {{tab.cssClass}}" data-group="primary" data-tab="members">
+  {{#if showPresets}}
+  <div class="gs-preset">
+    <i class="fa-solid fa-book-skull" inert></i>
+    <div>
+      <b>Running a campaign book?</b>
+      <span>Start from its ready-made guild, or fill this sheet in yourself.</span>
+    </div>
+    <select class="gs-preset-pick">
+      {{#each presets}}<option value="{{key}}" data-tooltip="{{description}}">{{name}} ({{source}})</option>{{/each}}
+    </select>
+    <button type="button" class="ds-btn" data-action="applyPreset"><i class="fa-solid fa-scroll" inert></i> Use</button>
+  </div>
+  {{/if}}
+
+  <datalist id="gs-roles-{{actor.id}}">{{#each roles}}<option value="{{this}}"></option>{{/each}}</datalist>
+
+  <table class="gs-roster">
+    <thead>
+      <tr>
+        <th class="nm">Name</th>
+        <th>Role</th>
+        <th>Traits</th>
+        <th class="c">Standing</th>
+        <th class="ctl"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each members}}
+      <tr class="{{status}} {{#if pc}}pc{{/if}}" data-index="{{index}}">
+        <td class="nm">
+          <div class="nm-wrap">
+            <img src="{{img}}" alt="" {{#if linked}}data-action="openMember" data-tooltip="Open the sheet"{{/if}}>
+            {{#if linked}}
+            <a class="gs-member-name" data-action="openMember">{{displayName}}</a>
+            {{else}}
+            <input type="text" name="system.members.{{index}}.name" value="{{name}}" placeholder="{{#if missing}}{{name}} (deleted){{else}}Name{{/if}}" {{disabled (not @root.editable)}}>
+            {{/if}}
+            {{#if kind}}<small class="gs-kind">{{kind}}</small>{{/if}}
+            {{#if signed}}<i class="fa-solid fa-file-signature gs-signed" data-tooltip="Signed the contract" inert></i>{{/if}}
+          </div>
+        </td>
+        <td><input type="text" name="system.members.{{index}}.role" value="{{role}}" list="gs-roles-{{@root.actor.id}}" placeholder="—" {{disabled (not @root.editable)}}></td>
+        <td>
+          {{#if autoTraits}}
+          <span class="gs-auto-traits" data-tooltip="From their sheet">{{autoTraits}}</span>
+          {{else}}
+          <input type="text" name="system.members.{{index}}.traits" value="{{traits}}" placeholder="Background, traits" {{disabled (not @root.editable)}}>
+          {{/if}}
+        </td>
+        <td class="c">
+          <select name="system.members.{{index}}.status" class="gs-status" {{disabled (not @root.editable)}}>
+            {{selectOptions @root.statuses selected=status valueAttr="value" labelAttr="label"}}
+          </select>
+        </td>
+        <td class="ctl">{{#if @root.editable}}<a class="ds-ctl" data-action="removeMember" data-tooltip="Strike from the roster"><i class="fa-solid fa-xmark" inert></i></a>{{/if}}</td>
+      </tr>
+      {{else}}
+      <tr><td colspan="5" class="ds-empty">Nobody has joined this guild yet. Drag characters and recruits here from the Actors tab, or add recruits below.</td></tr>
+      {{/each}}
+    </tbody>
+  </table>
+
+  {{#if editable}}
+  <div class="ds-adders">
+    <span class="gs-drop-hint"><i class="fa-solid fa-hand-pointer" inert></i> Drop an actor to enrol them</span>
+    <a data-action="addMember"><i class="fa-solid fa-plus" inert></i> Recruit</a>
+  </div>
+  {{/if}}
+  <p class="ds-hint">A guild begins with six recruits: a Guildmaster, a Quartermaster, a Record-keeper and three Officers. When characters are promoted, change role, die or retire, keep the roster up to date.</p>
+</section>

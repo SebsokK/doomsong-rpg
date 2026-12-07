@@ -1,0 +1,33 @@
+<section class="tab gs-tab-notes {{tab.cssClass}}" data-group="primary" data-tab="notes">
+  <div class="gs-notes">
+    {{#if editable}}
+    <prose-mirror name="system.notes" value="{{system.notes}}" data-document-uuid="{{actor.uuid}}" toggled>{{{notesHTML}}}</prose-mirror>
+    {{else}}
+    <div class="ds-prose">{{{notesHTML}}}</div>
+    {{/if}}
+    <p class="ds-hint">Important events in the guild’s history, impending deadlines, its standing with other guilds, villages and cults.</p>
+  </div>
+
+  {{#if (or available.length missingExtensions.length presets.length)}}
+  <div class="gs-campaign">
+    <h3 class="ds-ink-label">Campaign Books</h3>
+    {{#if available.length}}
+    <p class="ds-hint">The books this guild uses: each adds its own sections to this sheet.</p>
+    <div class="gs-ext-list">
+      {{#each available}}
+      <a class="ds-toggle {{#if on}}on{{/if}}" {{#if @root.editable}}data-action="toggleExtension"{{/if}} data-id="{{id}}"><i class="fa-solid {{#if on}}fa-square-check{{else}}fa-square{{/if}}" inert></i> {{title}}</a>
+      {{/each}}
+    </div>
+    {{/if}}
+    {{#each missingExtensions}}
+    <p class="ds-warn"><i class="fa-solid fa-triangle-exclamation" inert></i> This guild uses “{{this}}”, whose module is not enabled: its sections are hidden, but their data is kept.</p>
+    {{/each}}
+    {{#if (and presets.length editable)}}
+    <div class="gs-preset-row">
+      <select class="gs-preset-pick">{{#each presets}}<option value="{{key}}">{{name}} ({{source}})</option>{{/each}}</select>
+      <button type="button" class="ds-btn" data-action="applyPreset"><i class="fa-solid fa-scroll" inert></i> Fill from this guild</button>
+    </div>
+    {{/if}}
+  </div>
+  {{/if}}
+</section>

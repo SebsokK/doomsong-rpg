@@ -1,0 +1,158 @@
+<div class="cd-body">
+  <header class="cd-title">
+    {{#if actor}}<img class="cd-portrait" src="{{actor.img}}" alt="">{{/if}}
+    <div class="cd-name">
+      <h2 class="blackletter"><i class="{{check.icon}}"></i> {{check.label}}</h2>
+      {{#if actor}}<span class="sc">{{actor.name}}</span>{{/if}}
+    </div>
+    {{#if target}}
+    <div class="cd-vs">
+      <span class="sc">versus</span>
+      <img class="cd-portrait foe" src="{{target.img}}" alt="" data-tooltip="{{target.name}}">
+    </div>
+    {{/if}}
+  </header>
+
+  {{#if effectTables.length}}
+  <section class="cd-weapon cd-effects">
+    <label class="sc" for="{{@root.partId}}-kind">Effect table</label>
+    <select name="kind" id="{{@root.partId}}-kind">
+      {{#each effectTables}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+    </select>
+    {{#if check.hint}}<span class="cd-note">{{check.hint}}</span>{{/if}}
+  </section>
+  {{/if}}
+
+  {{#if isAttack}}
+  <section class="cd-weapon">
+    {{#if weapons.length}}
+    <label class="sc">Weapon</label>
+    <select name="weaponId">
+      {{#each weapons}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}{{#if summary}} ({{summary}}){{/if}}</option>{{/each}}
+    </select>
+    {{else if actor}}
+    <span class="cd-note">{{#if usesStrikes}}No weapon: an unarmed attack.{{else}}Statblock attack: use the fixed modifier.{{/if}}</span>
+    {{/if}}
+    <div class="cd-toggles">
+      {{#if weapon.reach}}
+      <a class="ds-toggle {{#if atReach}}on{{/if}}" data-action="toggleReach" data-tooltip="Perfect (+2) at the end of its reach, +0 when adjacent">At reach</a>
+      {{/if}}
+      {{#unless usesStrikes}}
+      <a class="ds-toggle {{#if heavy}}on{{/if}}" data-action="toggleHeavy" data-tooltip="Heavy Strike, larger than the target, or Armed (heavy damage): can exceed 3 over">Heavy damage</a>
+      {{/unless}}
+    </div>
+  </section>
+  {{/if}}
+
+  <section class="cd-difficulty">
+    <span class="ds-label">Difficulty</span>
+    {{#if showStepper}}
+    <div class="ds-stepper">
+      <button type="button" data-action="stepDifficulty" data-step="-1" aria-label="Lower">−</button>
+      <span class="blackletter">{{difficulty.value}}</span>
+      <button type="button" data-action="stepDifficulty" data-step="1" aria-label="Raise">+</button>
+    </div>
+    {{else}}
+    <div class="ds-stepper">
+      <button type="button" data-action="stepDifficulty" data-step="-1" aria-label="Lower">−</button>
+      <span class="blackletter">{{difficulty.value}}</span>
+      <button type="button" data-action="stepDifficulty" data-step="1" aria-label="Raise">+</button>
+    </div>
+    <ul class="cd-parts">
+      {{#each difficulty.parts}}<li><b>{{value}}</b> {{label}}</li>{{/each}}
+    </ul>
+    {{/if}}
+    {{#if fixedDifficulty}}<span class="cd-src">fixed by the text</span>{{/if}}
+  </section>
+  {{#unless fixedDifficulty}}
+  <ul class="cd-notes">
+    {{#each notes}}<li>{{this}}</li>{{/each}}
+  </ul>
+  {{/unless}}
+
+  {{#if defense}}
+  <section class="cd-defense">
+    <div class="cd-def-head">
+      <span class="ds-label">{{defense.target.name}} defends</span>
+      {{#if defense.canAsk}}
+      <a class="ds-btn small" data-action="askDefense"><i class="fa-solid fa-shield-halved"></i> {{#if defense.asked}}Ask again{{else}}Ask the defender{{/if}}</a>
+      {{/if}}
+    </div>
+    <div class="cd-def-row">
+      <span class="sc">Footing spent</span>
+      <div class="ds-footing">
+        {{#each defense.footing}}<a class="fs {{#if spent}}spent{{/if}}" data-action="setFooting" data-n="{{n}}">{{n}}</a>{{else}}<em class="cd-note">No footing left: prone.</em>{{/each}}
+      </div>
+      {{#if defense.canBlock}}
+      <a class="ds-toggle {{#if defense.blocked}}on{{/if}}" data-action="toggleBlock"><i class="fa-solid fa-shield"></i> Shield block +1</a>
+      {{/if}}
+    </div>
+  </section>
+  {{/if}}
+
+  <section class="cd-modifiers">
+    {{#if (isNumber fixedModifier)}}
+    <div class="cd-fixed">
+      <span class="ds-label">Fixed modifier</span>
+      <span class="blackletter big">{{signed fixedModifier}}</span>
+      <a class="cd-src" data-action="clearFixed">set modifiers instead</a>
+    </div>
+    {{else}}
+    <div class="ds-mods" style="--cols: {{categories.0.options.length}}">
+      <div class="hdr"></div>
+      {{#each categories.0.options}}<div class="hdr">{{#if (eq value -1)}}hinder{{else if (eq value 1)}}help{{else if (eq value 2)}}perfect{{else if (eq value 3)}}defining{{else if (eq value 4)}}NPC def.{{/if}}</div>{{/each}}
+      {{#each categories}}
+      <div class="cat">{{label}}</div>
+      {{#each options}}
+      {{#if available}}
+      <a class="opt {{#if active}}on{{/if}}" data-action="setModifier" data-category="{{../key}}" data-value="{{value}}">{{label}}</a>
+      {{else}}
+      <span class="opt na">·</span>
+      {{/if}}
+      {{/each}}
+      {{/each}}
+    </div>
+    {{#if (or traits.length conditions.length)}}
+    <div class="cd-refs">
+      {{#each traits}}<span class="ds-trait {{#if defining}}defining{{/if}}">{{name}}</span>{{/each}}
+      {{#each conditions}}<span class="ds-cond {{#if injury}}injury{{/if}}">{{name}}</span>{{/each}}
+    </div>
+    {{/if}}
+    {{/if}}
+  </section>
+
+  <div class="cd-total">
+    <span class="sc">Modifier</span>
+    <span class="cd-chips">{{#each modifier.parts}}<span>{{label}} {{signed value}}</span>{{/each}}</span>
+    <span class="blackletter big">{{modifierLabel}}</span>
+    <span class="sc">vs</span>
+    <span class="blackletter big">{{difficulty.value}}</span>
+  </div>
+
+  {{#if auto}}
+  <div class="ds-warn">
+    <img src="{{cfg.ASSETS.skullWhite}}" alt="">
+    {{#if (eq auto "daunting")}}
+    <span><b>Daunting.</b> Even a 6 falls short: the result is <em>under</em> and the Doomcoin must be flipped.</span>
+    {{else}}
+    <span><b>Trivial.</b> Failure is impossible: the result is <em>over</em> and the Doomcoin must be flipped.</span>
+    {{/if}}
+  </div>
+  {{/if}}
+
+  <div class="cd-buttons">
+    {{#each buttons}}
+    <button type="button" class="{{#if preferred}}pref{{/if}}" data-action="roll" data-id="{{id}}" {{#if disabled}}disabled{{/if}}>
+      <span class="dd">{{#each imgs}}<img src="{{this}}" alt="">{{/each}}</span>
+      <span class="lbl">{{label}}{{#if modifier}} <b>{{modifier}}</b>{{/if}}</span>
+      <small>{{hint}}</small>
+    </button>
+    {{/each}}
+  </div>
+
+  <footer class="cd-footer">
+    <select name="messageMode" aria-label="Message visibility">
+      {{#each messageModes}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+    </select>
+  </footer>
+</div>

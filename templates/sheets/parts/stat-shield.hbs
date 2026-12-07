@@ -1,0 +1,25 @@
+<div class="ds-shield {{#if prone}}prone{{/if}} {{#if unconscious}}unconscious{{/if}}">
+  <img class="sh" src="{{cfg.ASSETS.shield}}" alt="" inert>
+  <span class="side-lbl t">Toughness</span>
+  <span class="side-lbl f">Footing</span>
+
+  <div class="stat max st-tough-max">
+    <input type="number" name="system.toughness.max" value="{{system.toughness.max}}" min="0" data-tooltip="Max toughness" {{disabled (not editable)}}>
+  </div>
+  <div class="stat st-tough">
+    <input type="number" name="system.toughness.value" value="{{system.toughness.value}}" min="0" data-tooltip="Toughness" {{disabled (not editable)}}>
+    <div class="pips">{{#each pips.toughness}}<i class="{{#if this}}f{{/if}}"></i>{{/each}}</div>
+  </div>
+  <div class="stat max st-foot-max">
+    <input type="number" name="system.footing.max" value="{{system.footing.max}}" min="0" data-tooltip="Max footing" {{disabled (not editable)}}>
+  </div>
+  <div class="stat st-foot {{#if footingOver}}over{{/if}}">
+    <input type="number" name="system.footing.value" value="{{system.footing.value}}" min="0" data-tooltip="Footing" {{disabled (not editable)}}>
+    <div class="pips">{{#each pips.footing}}<i class="round {{#if this}}f{{/if}}"></i>{{/each}}</div>
+  </div>
+  <div class="stat st-prot" data-tooltip="{{#if armourName}}{{armourName}}{{else}}No armour worn{{/if}}{{#if system.protectionBonus}} ({{signed system.protectionBonus}}){{/if}}">
+    <span class="v blackletter">{{protection}}</span>
+  </div>
+  <span class="prot-lbl">Protection</span>
+  {{#if unconscious}}<span class="state-tag">Unconscious</span>{{else if prone}}<span class="state-tag">Prone</span>{{/if}}
+</div>

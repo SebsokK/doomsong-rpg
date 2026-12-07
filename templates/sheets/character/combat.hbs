@@ -1,0 +1,138 @@
+<section class="tab ds-tab-combat {{tab.cssClass}}" data-group="primary" data-tab="combat">
+  <div class="ds-pc-body">
+    <div class="ds-col-left">
+      {{> ds-stat-shield}}
+
+      <div class="ds-box">
+        <h3 class="ds-ink-label">Conditions</h3>
+        <ol class="ds-list ds-conditions">
+          {{#each conditions}}
+          <li class="ds-row draggable" data-item-id="{{id}}">
+            <img class="ds-row-img" src="{{img}}" alt="">
+            <a class="ds-row-name" data-action="editItem" data-tooltip-html="{{tip}}" data-tooltip-class="ds-lp-tooltip ds-item-tooltip">{{name}}</a>
+            {{#if injury}}<span class="tag-injury">{{kindLabel}}{{#if system.location}} · {{system.location}}{{/if}}</span>{{/if}}
+            {{#if system.onTheMend}}<span class="tag-mend" data-tooltip="On the Mend{{#if system.mendDays}}: {{system.mendDays}} days{{/if}}">mending</span>{{/if}}
+            {{#if disease}}
+            <span class="tag-disease" data-tooltip-html="{{disease.tip}}">
+              {{#if @root.isGM}}<a class="dz-step" data-action="diseaseStage" data-delta="-1" data-tooltip="Ease it by a stage (below Stage 1, cured)"><i class="fa-solid fa-minus" inert></i></a>{{/if}}
+              {{#each disease.pips}}<i class="dz-pip{{#if filled}} on{{/if}}"></i>{{else}}Stage {{disease.stage}}{{/each}}
+              {{#if @root.isGM}}<a class="dz-step" data-action="diseaseStage" data-delta="1" data-tooltip="Worsen it by a stage"><i class="fa-solid fa-plus" inert></i></a>{{/if}}
+            </span>
+            {{#if disease.canTreat}}<a class="ds-ctl" data-action="treatDisease" data-tooltip="Treatments: what research finds"><i class="fa-solid fa-mortar-pestle" inert></i></a>{{/if}}
+            {{/if}}
+            {{#if ../editable}}<a class="ds-ctl" data-action="deleteItem" data-tooltip="Remove"><i class="fa-solid fa-xmark" inert></i></a>{{/if}}
+          </li>
+          {{else}}
+          <li class="ds-empty">Hale and whole, for now.</li>
+          {{/each}}
+        </ol>
+        {{#if editable}}
+        <div class="ds-adders">
+          <a data-action="createItem" data-type="condition" data-kind="condition"><i class="fa-solid fa-plus"></i> Condition</a>
+          <a data-action="createItem" data-type="condition" data-kind="injury"><i class="fa-solid fa-plus"></i> Injury</a>
+        </div>
+        {{/if}}
+      </div>
+
+      <div class="ds-box">
+        <div class="ds-xp-head">
+          <h3 class="ds-ink-label">Experience</h3>
+          {{#if isOwner}}<a class="ds-adv-open" data-action="openAdvancement" data-tooltip="Spend xp during downtime"><i class="fa-solid fa-feather-pointed" inert></i> Advancement</a>{{/if}}
+        </div>
+        <div class="ds-xp">
+          {{#each xp}}<a class="{{#if filled}}f{{/if}}" {{#if ../editable}}data-action="setXp"{{/if}} data-n="{{n}}" data-tooltip="{{n}} XP"></a>{{/each}}
+        </div>
+        {{#if system.details.goal}}<div class="ds-xp-goal">Goal: {{system.details.goal}}</div>{{/if}}
+      </div>
+
+      <div class="ds-box ds-quick">
+        <h3 class="ds-ink-label">Checks</h3>
+        <div class="ds-quick-btns">
+          <a class="ds-btn" data-action="rollCheck" data-kind="standard"><i class="fa-solid fa-dice-d6"></i> Check</a>
+          <a class="ds-btn" data-action="rollCheck" data-kind="death"><i class="fa-solid fa-skull"></i> Death</a>
+          <a class="ds-btn" data-action="rollCheck" data-kind="fear"><i class="fa-solid fa-ghost"></i> Fear</a>
+          <a class="ds-btn" data-action="rollCheck" data-kind="corruption"><i class="fa-solid fa-biohazard"></i> Corruption</a>
+          <a class="ds-btn" data-action="rollCheck" data-kind="retreat"><i class="fa-solid fa-person-running"></i> Retreat</a>
+          <a class="ds-btn" data-action="rollCheck" data-kind="struggle"><i class="fa-solid fa-link-slash"></i> Struggle</a>
+          <a class="ds-btn" data-action="rollCheck" data-kind="impair"><i class="fa-solid fa-hand-fist"></i> Impair</a>
+          <a class="ds-btn" data-action="rollCheck" data-kind="heal"><i class="fa-solid fa-hand-holding-medical"></i> Heal</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="ds-col-right">
+      <div class="ds-action-block">
+        {{#each actions}}
+        <div class="ab-row" data-act="{{n}}">
+          <div class="ab-die"><img class="die lg" src="{{img}}" alt="{{n}}"></div>
+          <div class="ab-acts">
+            {{#each actions}}
+            <a class="act-line" data-action="pcAction" data-id="{{id}}"><b>{{label}}.</b> {{{text}}}</a>
+            {{/each}}
+          </div>
+        </div>
+        {{/each}}
+      </div>
+
+      <table class="ds-table ds-weapons">
+        <thead>
+          <tr><th>Weapon</th><th class="c" data-tooltip="Damage type">D</th><th>Properties</th><th class="r">Strike</th></tr>
+        </thead>
+        <tbody>
+          {{#each weapons}}
+          <tr class="draggable {{#unless ready}}stowed{{/unless}}" data-item-id="{{id}}">
+            <td class="nm"><div class="nm-wrap">
+              <img src="{{img}}" alt="">
+              <a data-action="editItem" data-tooltip-html="{{tip}}" data-tooltip-class="ds-lp-tooltip ds-item-tooltip">{{name}}</a>
+              {{#unless ready}}<small class="ds-stowed-tag" data-tooltip="Stowed: draw it before use">stowed</small>{{/unless}}
+            </div></td>
+            <td class="d" data-tooltip="{{damageLabel}}">{{damage}}</td>
+            <td>{{#each properties}}<span class="ds-prop {{#if good}}good{{/if}} {{#if bad}}bad{{/if}}" data-tooltip="{{hint}}">{{label}}</span>{{/each}}</td>
+            <td class="r">
+              <div class="ds-strikes">
+                {{#each strikes}}
+                <button type="button" data-action="useItem" data-strike="{{id}}" {{#unless allowed}}disabled{{/unless}} data-tooltip="{{title}} {{signed mod}}">
+                  <img src="{{dsDie die}}" alt="">{{label}}
+                </button>
+                {{/each}}
+              </div>
+            </td>
+          </tr>
+          {{else}}
+          <tr><td colspan="4" class="ds-empty">No weapons: strikes are unarmed.</td></tr>
+          {{/each}}
+        </tbody>
+      </table>
+      {{#if editable}}<div class="ds-adders"><a data-action="createItem" data-type="weapon" data-location="ready"><i class="fa-solid fa-plus"></i> Weapon</a></div>{{/if}}
+
+      <table class="ds-table ds-armour">
+        <thead>
+          <tr><th>Armour</th><th class="c" data-tooltip="Protection">P</th><th>Properties</th><th class="r">Worn</th></tr>
+        </thead>
+        <tbody>
+          {{#each armour}}
+          <tr class="draggable {{#unless worn}}stowed{{/unless}}" data-item-id="{{id}}">
+            <td class="nm"><div class="nm-wrap"><img src="{{img}}" alt=""><a data-action="editItem" data-tooltip-html="{{tip}}" data-tooltip-class="ds-lp-tooltip ds-item-tooltip">{{name}}</a></div></td>
+            <td class="d blackletter">{{protection}}</td>
+            <td>{{#if system.shield}}<span class="ds-prop good">Shield</span>{{/if}}{{#each properties}}<span class="ds-prop" data-tooltip="{{hint}}">{{label}}</span>{{/each}}</td>
+            <td class="r">
+              <a class="ds-check-toggle {{#if worn}}on{{/if}}" {{#if ../editable}}data-action="toggleItem" data-field="system.location" data-values="ready,stowed"{{/if}} data-tooltip="{{#if worn}}Ready (worn){{else}}Stowed{{/if}}">
+                <i class="fa-solid {{#if worn}}fa-shirt{{else}}fa-box-archive{{/if}}" inert></i>
+              </a>
+            </td>
+          </tr>
+          {{else}}
+          <tr><td colspan="4" class="ds-empty">Unarmoured.</td></tr>
+          {{/each}}
+        </tbody>
+      </table>
+      {{#if editable}}
+      <div class="ds-adders">
+        <a data-action="createItem" data-type="armour" data-location="ready"><i class="fa-solid fa-plus"></i> Armour</a>
+        <a data-action="createItem" data-type="armour" data-location="ready" data-shield="1"><i class="fa-solid fa-plus"></i> Shield</a>
+        <label class="ds-inline-num" data-tooltip="Extra protection (profound materials, rulings)">bonus <input type="number" name="system.protectionBonus" value="{{system.protectionBonus}}"></label>
+      </div>
+      {{/if}}
+    </div>
+  </div>
+</section>

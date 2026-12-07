@@ -1,0 +1,7 @@
+<section class="tab ds-tab-prose {{tab.cssClass}}" data-group="primary" data-tab="notes">
+  {{#if editable}}
+  <prose-mirror name="system.notes" value="{{system.notes}}" data-document-uuid="{{actor.uuid}}" toggled>{{{notesHTML}}}</prose-mirror>
+  {{else}}
+  <div class="ds-prose">{{{notesHTML}}}</div>
+  {{/if}}
+</section>

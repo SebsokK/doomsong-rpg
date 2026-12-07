@@ -1,0 +1,140 @@
+<div class="ds-npc {{#if editMode}}editing{{/if}}">
+  <div class="ds-npc-scroll">
+    <div class="ds-npc-card">
+      <div class="ds-npc-badges">
+        <a class="badge" data-action="stepResource" data-resource="toughness" data-tooltip="Toughness {{system.toughness.value}} / {{system.toughness.max}}. Click +1, right-click −1.">
+          <small inert>T</small><span inert>{{system.toughness.value}}</span><em inert>/{{system.toughness.max}}</em>
+        </a>
+        <a class="badge" data-action="stepResource" data-resource="footing" data-tooltip="Footing {{system.footing.value}} / {{system.footing.max}}. Click +1, right-click −1.">
+          <small inert>F</small><span inert>{{system.footing.value}}</span><em inert>/{{system.footing.max}}</em>
+        </a>
+        {{#if system.protection}}
+        <span class="badge small" data-tooltip="Protection"><small inert>P</small><span inert>{{system.protection}}</span></span>
+        {{/if}}
+      </div>
+
+      <img class="ds-npc-portrait" src="{{actor.img}}" alt="" {{#if editMode}}data-action="editImage" data-edit="img"{{/if}}>
+
+      {{#if editMode}}
+      <input class="ds-npc-name blackletter" type="text" name="name" value="{{actor.name}}" aria-label="Name">
+      {{else}}
+      <h1 class="ds-npc-name blackletter">{{actor.name}}{{#if doomed}} <img class="ds-doomed-mini" src="{{cfg.ASSETS.crest}}" alt="doomed" data-tooltip="Doomed"> {{/if}}</h1>
+      {{/if}}
+      {{#if master}}<p class="ds-npc-master"><i class="fa-solid fa-link" inert></i> Familiar of <b>{{master.name}}</b>{{#if master.tattoo}}, a tattoo on their skin{{/if}}: toughness and death are shared.</p>{{/if}}
+
+      {{#if editMode}}
+      <div class="ds-npc-edit-grid">
+        <label>Toughness <input type="number" name="system.toughness.value" value="{{system.toughness.value}}"> / <input type="number" name="system.toughness.max" value="{{system.toughness.max}}"></label>
+        <label>Footing <input type="number" name="system.footing.value" value="{{system.footing.value}}"> / <input type="number" name="system.footing.max" value="{{system.footing.max}}"></label>
+        <label>Protection <input type="number" name="system.protection" value="{{system.protection}}"></label>
+      </div>
+      <div class="ds-npc-edit-list">
+        <h3 class="ds-ink-label">Traits</h3>
+        {{#each traits}}
+        <div class="ds-npc-edit-row">
+          <input type="text" name="system.traits.{{index}}.name" value="{{name}}">
+          <label class="ds-inline-check" data-tooltip="Defining (underlined): +4"><input type="checkbox" name="system.traits.{{index}}.defining" {{checked defining}}> defining</label>
+          <a class="ds-ctl" data-action="removeEntry" data-list="traits" data-index="{{index}}"><i class="fa-solid fa-xmark" inert></i></a>
+        </div>
+        {{/each}}
+        <a class="ds-add" data-action="addEntry" data-list="traits"><i class="fa-solid fa-plus"></i> Trait</a>
+      </div>
+      {{else}}
+      <div class="ds-npc-kw">
+        {{#each traits}}<span class="{{#if defining}}defining{{/if}}" {{#if defining}}data-tooltip="Defining trait: +4"{{/if}}>{{name}}</span>{{/each}}
+      </div>
+      {{/if}}
+
+      {{#if editMode}}
+      <div class="ds-npc-edit-list">
+        <h3 class="ds-ink-label">Abilities</h3>
+        {{#each abilities}}
+        <div class="ds-npc-edit-block">
+          <div class="ds-npc-edit-row">
+            <input type="text" name="system.abilities.{{index}}.name" value="{{name}}">
+            <a class="ds-ctl" data-action="removeEntry" data-list="abilities" data-index="{{index}}"><i class="fa-solid fa-xmark" inert></i></a>
+          </div>
+          <textarea name="system.abilities.{{index}}.text" rows="2">{{plain}}</textarea>
+        </div>
+        {{/each}}
+        <a class="ds-add" data-action="addEntry" data-list="abilities"><i class="fa-solid fa-plus"></i> Ability</a>
+      </div>
+      {{else}}
+      {{#each abilities}}
+      <div class="ds-npc-ability"><b>{{name}}.</b> {{{html}}}</div>
+      {{/each}}
+      {{/if}}
+
+      {{#if editMode}}
+      <div class="ds-npc-edit-list">
+        <h3 class="ds-ink-label">Action block</h3>
+        {{#each moves}}
+        <div class="ds-npc-edit-block">
+          <div class="ds-npc-edit-row">
+            <select name="system.moves.{{index}}.act" aria-label="Act">
+              {{selectOptions @root.actOptions selected=act valueAttr="value" labelAttr="label"}}
+            </select>
+            <input type="text" name="system.moves.{{index}}.name" value="{{name}}">
+            <a class="ds-ctl" data-action="removeEntry" data-list="moves" data-index="{{index}}"><i class="fa-solid fa-xmark" inert></i></a>
+          </div>
+          {{#if whenLabel}}<p class="ds-hint"><i class="fa-solid fa-list-check" inert></i> Only while {{whenLabel}}</p>{{/if}}
+          <textarea name="system.moves.{{index}}.text" rows="2" placeholder="The foe makes an [attack, +2].">{{plain}}</textarea>
+        </div>
+        {{/each}}
+        <a class="ds-add" data-action="addEntry" data-list="moves"><i class="fa-solid fa-plus"></i> Action</a>
+        <p class="ds-hint">Write checks in square brackets, e.g. [attack, +2] or [fear, difficulty 7]: they become buttons.</p>
+      </div>
+      {{else}}
+      <div class="ds-npc-moves">
+        {{#each acts}}
+        {{#unless empty}}
+        <div class="mv">
+          <div class="mv-die"><img src="{{img}}" alt="{{n}}"></div>
+          <div class="mv-list">
+            {{#each groups}}
+            <div class="mv-group {{#unless active}}inactive{{/unless}}">
+              {{#if label}}<span class="mv-when {{#if active}}on{{/if}}" data-tooltip="{{#if active}}Applies now{{else}}Set aside{{/if}}: these actions follow the campaign tracker"><i class="fa-solid {{#if active}}fa-circle-check{{else}}fa-circle-minus{{/if}}" inert></i> {{label}}</span>{{/if}}
+              {{#each moves}}
+              <div class="mv-entry" data-move="{{index}}"><a class="mv-name" data-action="useMove" data-tooltip="Show in chat">{{name}}.</a> {{{html}}}</div>
+              {{/each}}
+            </div>
+            {{/each}}
+          </div>
+        </div>
+        {{/unless}}
+        {{/each}}
+      </div>
+      {{/if}}
+
+      <div class="ds-npc-foot">
+        <a class="ds-toggle {{#if system.major}}on{{/if}}" data-action="toggleFlag" data-field="major" data-tooltip="Major NPCs gain two action dice">Major</a>
+        <a class="ds-toggle {{#if system.large}}on{{/if}}" data-action="toggleFlag" data-field="large" data-tooltip="Larger than most foes: its attacks can deal heavy damage">Large</a>
+        <a class="ds-toggle {{#if system.shield}}on{{/if}}" data-action="toggleFlag" data-field="shield" data-tooltip="Carries a shield: +1 when blocking">Shield</a>
+        <span class="ds-dice-count" data-tooltip="Action dice per round{{#each extraDice}}<br>{{#if active}}+{{count}}{{else}}(+{{count}}){{/if}} while {{label}}{{/each}}">{{#times actionDice}}<img src="{{dsDie 6}}" alt="">{{/times}}</span>
+        {{#if editMode}}<a class="ds-ctl" data-action="importStatblock" data-tooltip="Import a statblock pasted from the book"><i class="fa-solid fa-paste" inert></i></a>{{/if}}
+        {{#if owner}}<a class="ds-ctl" data-action="toggleEdit" data-tooltip="{{#if editMode}}Done{{else}}Edit statblock{{/if}}"><i class="fa-solid {{#if editMode}}fa-check{{else}}fa-pen{{/if}}" inert></i></a>{{/if}}
+      </div>
+    </div>
+
+    {{#if (or editMode descriptionHTML)}}
+    <div class="ds-npc-desc">
+      {{#if editMode}}
+      <prose-mirror name="system.description" value="{{system.description}}" data-document-uuid="{{actor.uuid}}" toggled>{{{descriptionHTML}}}</prose-mirror>
+      {{else}}
+      {{{descriptionHTML}}}
+      {{/if}}
+    </div>
+    {{/if}}
+
+    {{#if gear.length}}
+    <div class="ds-npc-gear">
+      {{#each gear}}
+      <span class="ds-gear-chip draggable" data-item-id="{{id}}">
+        <img src="{{img}}" alt=""><a data-action="useItem" data-tooltip-html="{{tip}}" data-tooltip-class="ds-lp-tooltip ds-item-tooltip">{{name}}</a>
+        {{#if @root.editMode}}<a class="ds-ctl" data-action="deleteItem"><i class="fa-solid fa-xmark" inert></i></a>{{/if}}
+      </span>
+      {{/each}}
+    </div>
+    {{/if}}
+  </div>
+</div>

@@ -1,0 +1,21 @@
+<div class="adv-step">
+  <p class="sc">{{table}} <small>— rolled {{#each rolls}}{{#unless @first}} and {{/unless}}{{this}}{{/each}}</small></p>
+  {{#unless picked}}<p class="adv-note">Click the result to resolve.</p>{{/unless}}
+  <ol class="adv-rows">
+    {{#each resultRows}}
+    <li class="{{#if rolled}}rolled{{/if}} {{#if picked}}picked{{/if}} {{#if pickable}}pickable{{/if}}" data-action="pick" data-row="{{index}}" data-pickable="{{pickable}}">
+      <span class="n">{{range}}</span><div>{{{html}}}{{#if owned}} <em class="adv-owned">(already known)</em>{{/if}}</div>
+    </li>
+    {{/each}}
+  </ol>
+  {{#if picked}}
+    {{#if mastery}}
+      <p>{{#if masteryReason}}{{masteryReason}} {{/if}}Mastery: choose any result of this table{{#if footing}}, or +1 max footing{{/if}}.</p>
+    {{/if}}
+    <div class="adv-buttons">
+      {{#each offer}}<button type="button" class="adv-go" data-action="gain" data-entry="{{entry}}"><i class="fa-solid fa-plus" inert></i> Gain {{name}}</button>{{/each}}
+      {{#if footing}}<button type="button" class="adv-go" data-action="footing" {{disabled (not footing.can)}} {{#unless footing.can}}data-tooltip="Already at {{footing.limit}}"{{/unless}}>+1 max footing{{#if footing.can}} ({{footing.max}} → {{footing.next}}){{/if}}</button>{{/if}}
+      {{#if mastery}}{{#unless offer.length}}{{#unless footing.can}}<button type="button" data-action="accept">Nothing left to learn</button>{{/unless}}{{/unless}}{{/if}}
+    </div>
+  {{/if}}
+</div>

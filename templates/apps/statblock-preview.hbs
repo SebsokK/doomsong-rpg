@@ -1,0 +1,58 @@
+<section class="sb-preview">
+  {{#unless data}}
+  <div class="sb-empty">
+    <img src="{{dsDie 6}}" alt="">
+    <p>The preview appears here as soon as you paste.</p>
+  </div>
+  {{else}}
+
+  {{!-- Header: name, badges, traits, flags --}}
+  <div class="sb-head">
+    <input class="sb-name blackletter" type="text" value="{{data.name}}" data-field="name" placeholder="Name" aria-label="Name">
+    <label class="sb-badge" data-tooltip="Toughness"><small>T</small><input type="number" min="0" value="{{data.toughness}}" data-field="toughness"></label>
+    <label class="sb-badge" data-tooltip="Footing"><small>F</small><input type="number" min="0" value="{{data.footing}}" data-field="footing"></label>
+    <label class="sb-badge small" data-tooltip="Protection (book NPCs have none: armour adds to toughness)"><small>P</small><input type="number" min="0" value="{{data.protection}}" data-field="protection"></label>
+  </div>
+
+  <div class="sb-traits">
+    {{#each data.traits}}
+    <a class="sb-trait {{#if defining}}defining{{/if}}" data-action="toggleTrait" data-index="{{@index}}" data-tooltip="{{#if defining}}Defining trait (+4). Click to unmark.{{else}}Click to mark as defining (underlined in the book).{{/if}}">{{name}}</a>
+    {{/each}}
+    <input type="text" class="sb-trait-input" value="{{traitText}}" data-field="traits" placeholder="traits, separated by commas" aria-label="Traits">
+  </div>
+
+  <div class="sb-flags">
+    <a class="ds-toggle {{#if data.major}}on{{/if}}" data-action="toggleFlag" data-flag="major" data-tooltip="Major NPCs gain two action dice">Major</a>
+    <a class="ds-toggle {{#if data.large}}on{{/if}}" data-action="toggleFlag" data-flag="large" data-tooltip="Larger than most foes: its attacks can deal heavy damage">Large</a>
+    <span class="sb-acts" data-tooltip="Actions per act">
+      {{#each actStrip}}<span class="sb-act {{#if empty}}empty{{/if}} {{#if double}}double{{/if}}"><img src="{{img}}" alt="{{n}}">{{#if double}}<b>×{{count}}</b>{{/if}}</span>{{/each}}
+    </span>
+  </div>
+
+  {{#if warnings.length}}
+  <ul class="sb-warnings">{{#each warnings}}<li><i class="fa-solid fa-triangle-exclamation" inert></i> {{this}}</li>{{/each}}</ul>
+  {{/if}}
+
+  {{!-- Entries: ability, or the act it belongs to --}}
+  <div class="sb-entries">
+    {{#each entries}}
+    <div class="sb-entry {{#if isAbility}}ability{{else}}move{{/if}}" data-index="{{index}}">
+      <div class="sb-kinds">
+        {{#each kinds}}<a class="{{#if on}}on{{/if}} {{#if (eq id "ability")}}ab{{/if}}" data-action="setKind" data-kind="{{id}}" data-tooltip="{{tooltip}}">{{#if img}}<img src="{{img}}" alt="{{id}}">{{else}}{{label}}{{/if}}</a>{{/each}}
+      </div>
+      <div class="sb-body">
+        <input class="sb-entry-name" type="text" value="{{name}}" data-field="entryName" data-index="{{index}}" aria-label="Name">
+        <textarea class="sb-entry-text" rows="1" data-field="entryText" data-index="{{index}}" aria-label="Text">{{text}}</textarea>
+      </div>
+      <a class="ds-ctl" data-action="removeEntry" data-tooltip="Drop this entry"><i class="fa-solid fa-xmark" inert></i></a>
+    </div>
+    {{/each}}
+  </div>
+  {{/unless}}
+
+  <footer class="sb-foot">
+    <button type="button" class="ds-btn main" data-action="create" {{#unless ready}}disabled{{/unless}}>
+      <i class="fa-solid {{#if updating}}fa-file-import{{else}}fa-skull{{/if}}" inert></i> {{#if updating}}Replace the statblock{{else}}Create the NPC{{/if}}
+    </button>
+  </footer>
+</section>

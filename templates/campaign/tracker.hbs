@@ -1,0 +1,115 @@
+<div class="tk-shell">
+  <aside class="tk-side">
+    <header class="tk-side-head">
+      <h2 class="blackletter">{{tracker.title}}</h2>
+      <div class="tk-pips">{{#each pips}}<i class="{{#if done}}done{{/if}}" data-tooltip="{{name}}"></i>{{/each}}</div>
+      <p class="tk-count"><b>{{progress.done}}</b> of {{progress.total}} {{tracker.doneLabel}}</p>
+    </header>
+    <ol class="tk-list">
+      {{#each entries}}
+      <li class="{{state}} {{#if active}}active{{/if}} {{#if done}}done{{/if}}" data-action="select" data-entry="{{id}}">
+        <img src="{{img}}" alt="">
+        <span class="tk-name">{{name}}<small><i class="{{icon}}" inert></i> {{stateLabel}}</small></span>
+      </li>
+      {{/each}}
+    </ol>
+    <footer class="tk-side-foot">
+      {{#if tracker.cite}}<span class="tk-cite">{{tracker.cite}}</span>{{/if}}
+      <a class="tk-reset" data-action="reset" data-tooltip="Start over"><i class="fa-solid fa-rotate-left" inert></i></a>
+    </footer>
+  </aside>
+
+  <main class="tk-detail">
+    {{#if tracker.intro}}
+    <details class="tk-intro">
+      <summary><i class="fa-solid fa-book-open" inert></i> About {{tracker.title}}</summary>
+      <p>{{{tracker.intro}}}</p>
+    </details>
+    {{/if}}
+
+    {{#if entry}}
+    <header class="tk-head">
+      <img src="{{entry.img}}" alt="">
+      <div class="tk-title">
+        <span class="sc">{{tracker.entryLabel}}</span>
+        <h2 class="blackletter">{{entry.name}}</h2>
+        {{#if entry.day}}<small><i class="{{entry.state.icon}}" inert></i> {{entry.state.label}} on the {{entry.day}}</small>{{/if}}
+      </div>
+    </header>
+
+    <div class="tk-states">
+      {{#each entry.states}}
+      <button type="button" class="tk-state {{#if active}}on{{/if}} {{#if done}}final{{/if}}" data-action="setState" data-state="{{id}}" {{#if active}}disabled{{/if}}>
+        <i class="{{icon}}" inert></i> {{label}}
+      </button>
+      {{/each}}
+    </div>
+
+    <p class="tk-desc">{{{entry.text}}}</p>
+
+    <dl class="tk-facts">
+      {{#if entry.location}}<dt><i class="fa-solid fa-location-dot" inert></i> {{tracker.labels.location}}</dt><dd>{{{entry.location}}}</dd>{{/if}}
+      {{#if entry.ritual}}<dt><i class="fa-solid fa-hands-bubbles" inert></i> {{tracker.labels.ritual}}</dt><dd>{{{entry.ritual}}}</dd>{{/if}}
+      {{#if entry.showHolder}}
+      <dt><i class="fa-solid fa-hand-holding" inert></i> Held by</dt>
+      <dd><select name="holder">
+        <option value="">— unknown —</option>
+        {{#each entry.characters}}<option value="{{uuid}}" {{#if (eq uuid @root.entry.holder)}}selected{{/if}}>{{name}}</option>{{/each}}
+      </select></dd>
+      {{/if}}
+    </dl>
+
+    {{#if entry.ability}}
+    <section class="tk-first">
+      <h3 class="ds-ink-label">{{#if first.label}}{{first.label}}{{else}}First to touch it{{/if}}</h3>
+      {{#if first.text}}<p class="ds-hint">{{first.text}}</p>{{/if}}
+      <div class="tk-first-row">
+        <span class="tk-grants">Grants {{{entry.ability.link}}}{{#if entry.ability.missing}} <i class="fa-solid fa-triangle-exclamation" data-tooltip="Not found in the compendia"></i>{{/if}}</span>
+        {{#if entry.touched}}
+        <span class="tk-touched"><i class="fa-solid fa-hand" inert></i> <b>{{entry.touched.name}}</b>
+          <a class="ds-ctl" data-action="untouch" data-tooltip="Forget who touched it first (the ability stays on their sheet)"><i class="fa-solid fa-xmark" inert></i></a></span>
+        {{else}}
+        <span class="tk-touch">
+          <select name="toucher">
+            <option value="">— who? —</option>
+            {{#each entry.characters}}<option value="{{uuid}}" {{#if (eq uuid @root.entry.toucher)}}selected{{/if}}>{{name}}</option>{{/each}}
+          </select>
+          <button type="button" class="ds-btn" data-action="touch"><i class="fa-solid fa-hand" inert></i> Touched it first</button>
+        </span>
+        {{/if}}
+      </div>
+    </section>
+    {{/if}}
+
+    {{#if entry.consequences.length}}
+    <section class="tk-cons {{#if entry.revealed}}revealed{{/if}}">
+      <h3 class="ds-ink-label">{{tracker.labels.consequences}}</h3>
+      {{#unless entry.revealed}}<p class="ds-hint">What will happen. Only you see this; it is told to you again when it comes to pass.</p>{{/unless}}
+      <ul>
+        {{#each entry.consequences}}
+        <li><i class="{{icon}}" inert {{#if hint}}data-tooltip="{{hint}}"{{/if}}></i>
+          <div><span class="sc" {{#if hint}}data-tooltip="{{hint}}"{{/if}}>{{label}}</span> <b>{{name}}.</b> {{{text}}}</div></li>
+        {{/each}}
+      </ul>
+    </section>
+    {{/if}}
+
+    {{#if entry.prophecy}}
+    <details class="tk-prophecy">
+      <summary><i class="fa-solid fa-eye" inert></i> {{tracker.labels.prophecy}}</summary>
+      {{#if tracker.labels.prophecyHint}}<p class="ds-hint">{{tracker.labels.prophecyHint}}</p>{{/if}}
+      <blockquote>{{entry.prophecy}}</blockquote>
+    </details>
+    {{/if}}
+    {{/if}}
+  </main>
+
+  <footer class="tk-foot">
+    {{#each progress.notes}}<p class="tk-note">{{{this}}}</p>{{/each}}
+    {{#if complete}}
+    <p class="tk-complete"><i class="{{complete.icon}}" inert></i> <b>{{complete.title}}:</b> on the {{complete.label}} <span class="ds-hint">(rolled {{complete.roll}}; on the calendar)</span></p>
+    {{else if completeDef}}
+    <p class="tk-pending"><i class="fa-solid fa-hourglass-start" inert></i> When every {{tracker.entryNoun}} is {{tracker.doneLabel}}: <b>{{completeDef.title}}</b>, {{completeDef.formula}} {{completeDef.unit}} later.</p>
+    {{/if}}
+  </footer>
+</div>

@@ -1,0 +1,49 @@
+<section class="tab gs-tab-storage {{tab.cssClass}}" data-group="primary" data-tab="storage">
+  <div class="ds-gear-block">
+    <div class="ds-gear-head">
+      <h3 class="ds-ink-label">Guild Storage</h3>
+      <span class="ds-slots">{{stored.length}} {{#if (eq stored.length 1)}}item{{else}}items{{/if}}</span>
+      {{#if editable}}
+      <a class="ds-add" data-action="createItem" data-type="gear"><i class="fa-solid fa-plus" inert></i> Gear</a>
+      <a class="ds-add" data-action="createItem" data-type="weapon"><i class="fa-solid fa-plus" inert></i> Weapon</a>
+      <a class="ds-add" data-action="createItem" data-type="armour"><i class="fa-solid fa-plus" inert></i> Armour</a>
+      {{/if}}
+    </div>
+    <div class="ds-gear-grid gs-storage" style="--gs-columns: {{columns}}">
+      {{#each stored}}
+      <div class="ds-gear-cell draggable {{#if bulky}}bulky{{/if}}" data-item-id="{{id}}">
+        <img src="{{img}}" alt="">
+        <a class="nm" data-action="editItem" data-tooltip-html="{{tip}}" data-tooltip-class="ds-lp-tooltip ds-item-tooltip">{{name}}</a>
+        {{#if (gt qty 1)}}<span class="qty">×{{qty}}</span>{{/if}}
+        {{#if @root.editable}}<a class="ds-ctl" data-action="deleteItem" data-tooltip="Throw away"><i class="fa-solid fa-xmark" inert></i></a>{{/if}}
+      </div>
+      {{/each}}
+      {{#each fillers}}<div class="ds-gear-cell free"></div>{{/each}}
+    </div>
+    <p class="ds-hint">At the Guildhall, a character may leave gear here or take something: drag it between this grid and their sheet. Storing what could serve future characters keeps it from being lost when someone dies in the field.</p>
+  </div>
+
+  <div class="gs-supply">
+    <div class="ds-gear-head">
+      <h3 class="ds-ink-label">Steady Supply</h3>
+      <span class="ds-slots">never runs out</span>
+    </div>
+    <ul>
+      {{#each supply}}
+      <li data-index="{{index}}">
+        <i class="fa-solid fa-infinity" inert></i>
+        <input type="text" name="system.supply.{{index}}" value="{{s}}" {{disabled (not @root.editable)}}>
+        {{#if @root.editable}}<a class="ds-ctl" data-action="removeSupply" data-tooltip="Remove"><i class="fa-solid fa-xmark" inert></i></a>{{/if}}
+      </li>
+      {{else}}
+      <li class="ds-empty">Nothing in steady supply.</li>
+      {{/each}}
+    </ul>
+    {{#if editable}}
+    <div class="gs-supply-add">
+      <input type="text" class="gs-new-supply" placeholder="Guild badges, rations, maps of the area…" data-tooltip="Press Enter or click Add">
+      <a class="ds-btn small" data-action="addSupply"><i class="fa-solid fa-plus" inert></i> Add</a>
+    </div>
+    {{/if}}
+  </div>
+</section>

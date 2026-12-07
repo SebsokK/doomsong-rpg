@@ -1,0 +1,60 @@
+<div class="ab-row {{#if isParty}}party{{else}}foe{{/if}} {{#unless active}}out{{/unless}} {{#if hidden}}is-hidden{{/if}}" data-combatant-id="{{id}}">
+
+  {{!-- Who --}}
+  <div class="c ab-who">
+    <a class="pt" data-action="pingToken" data-tooltip="Show token">
+      <img src="{{img}}" alt="">
+      {{#if doomed}}<img class="doom" src="{{@root.cfg.ASSETS.crest}}" alt="doomed" data-tooltip="Doomed">{{/if}}
+      {{#if defeated}}<i class="dead fa-solid fa-skull" inert></i>{{/if}}
+    </a>
+    <div class="info">
+      <a class="nm" data-action="openSheet">{{name}}{{#if hidden}} <i class="fa-solid fa-eye-slash" inert></i>{{/if}}</a>
+      <small>{{subtitle}}</small>
+      <div class="meters">
+        <span class="meter tg" data-tooltip="Toughness">T<span class="bx">{{#each toughness}}<i class="{{#if f}}f{{/if}}"></i>{{/each}}</span></span>
+        <span class="meter ft" data-tooltip="Footing">F<span class="bx">{{#each footing}}<i class="{{#if f}}f{{/if}} {{#if over}}over{{/if}}"></i>{{/each}}</span></span>
+      </div>
+    </div>
+    {{#if canOpportunity}}<a class="opp" data-action="opportunity" data-tooltip="Opportunity action (spend 1 footing)"><i class="fa-solid fa-bolt" inert></i></a>{{/if}}
+    {{#if @root.inSet}}{{#if isParty}}{{#if confirmed}}<img class="seal" src="{{@root.cfg.ASSETS.crest}}" alt="" data-tooltip="Plans sealed">{{/if}}{{/if}}{{/if}}
+  </div>
+
+  {{!-- Hand: dice not yet set, face-down foe dice, the readied die, lost dice --}}
+  <div class="c ab-hand" data-drop="hand" {{#if @root.selected}}data-action="placeDie"{{/if}}>
+    {{#each hand}}
+    <span class="blank-die {{#if selected}}selected{{/if}}" data-die-id="{{id}}" {{#if draggable}}draggable="true" data-action="selectDie" data-tooltip="Drag onto an act, or click then click an act"{{/if}}></span>
+    {{/each}}
+    {{#times faceDown}}<span class="hidden-die" data-tooltip="A die set in secret">?</span>{{/times}}
+    {{#if readied}}
+    <a class="ready-slot" data-die-id="{{readied.id}}" {{#if readied.canUse}}data-action="useReadied"{{/if}} data-tooltip="Readied: {{readied.label}}{{#if readied.note}} — “{{readied.note}}”{{/if}}. Click to spend.">
+      <span class="box">{{#if readied.img}}<img src="{{readied.img}}" alt="">{{else}}<i class="fa-solid fa-hourglass-half" inert></i>{{/if}}</span>
+      <small>{{readied.label}}</small>
+    </a>
+    {{/if}}
+    {{#each lost}}<span class="blank-die lost" data-die-id="{{id}}" data-tooltip="Lost until the end of combat"></span>{{/each}}
+    {{#if retreatOptions}}
+    <span class="retreat-btns">
+      <button type="button" data-action="retreat">{{#if retreatOptions.withdraw}}<i class="fa-solid fa-person-running" inert></i> Withdraw{{else}}Retreat{{/if}}</button>
+      <button type="button" data-action="surrender">Surrender</button>
+    </span>
+    {{/if}}
+  </div>
+
+  {{!-- One cell per act --}}
+  {{#each cells}}
+  <div class="c ab-cell {{state}} {{#if hasChips}}has-chips{{/if}} {{#if placeable}}placeable{{/if}}" {{#if placeable}}data-drop="{{n}}" data-action="placeDie"{{/if}}>
+    {{#each dice}}
+    <div class="pd-wrap">
+      <img class="pd {{#if spent}}spent{{/if}} {{#if selected}}selected{{/if}} {{#unless ../../isParty}}npc{{/unless}}" src="{{img}}" alt="{{value}}" data-die-id="{{id}}"
+        {{#if draggable}}draggable="true" data-action="selectDie"{{/if}} {{#if spent}}data-tooltip="Spent"{{/if}}>
+      {{#if chips}}
+      <div class="act-chips" data-die-id="{{id}}">
+        {{#each chips}}<button type="button" data-action="{{action}}" data-id="{{id}}" data-tooltip="{{tooltip}}">{{#if icon}}<i class="{{icon}}" inert></i> {{/if}}{{label}}</button>{{/each}}
+      </div>
+      {{/if}}
+    </div>
+    {{/each}}
+    {{#if placeable}}<span class="plan-hint">set</span>{{/if}}
+  </div>
+  {{/each}}
+</div>

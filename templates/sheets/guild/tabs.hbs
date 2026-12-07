@@ -1,0 +1,5 @@
+<nav class="tabs ds-tabs" aria-roledescription="Sheet sections">
+  {{#each tabs}}
+  <a class="{{cssClass}}" data-action="tab" data-group="{{group}}" data-tab="{{id}}">{{#if icon}}<i class="{{icon}}" inert></i> {{/if}}{{label}}</a>
+  {{/each}}
+</nav>

@@ -1,0 +1,24 @@
+<div class="tb-inner {{d.phase}} {{#if d.dawnPending}}dawn{{/if}}">
+  <a class="tb-date" data-action="openCalendar" data-tooltip="Open the calendar">
+    <i class="tb-phase fa-solid {{phaseIcon}}" inert></i>
+    <span class="tb-day blackletter">{{d.dayName}}</span>
+    <span class="tb-sub">{{phaseLabel}} · {{d.dayLabel}}, {{d.year}}</span>
+  </a>
+  {{#if sign}}<span class="tb-chip sign" data-tooltip="{{#if house}}<b>{{house}}</b><br>{{/if}}{{sign.tip}}"><i class="fa-solid fa-star" inert></i> Sign of {{sign.name}}</span>{{/if}}
+  {{#if tonight}}<span class="tb-chip night" data-tooltip="{{tonight.tip}}"><i class="fa-solid fa-moon" inert></i> {{tonight.title}}</span>{{/if}}
+  {{#each recurring}}<span class="tb-chip recur {{#if gm}}gm{{/if}}" data-tooltip="{{#if text}}{{text}}{{else}}{{label}}{{/if}}{{#if gm}}<br><i>Only you see this.</i>{{/if}}"><i class="{{icon}}" inert></i> {{where}}</span>{{/each}}
+  {{#if weather}}<span class="tb-chip weather" data-tooltip="{{weather.tip}}"><i class="fa-solid fa-cloud-sun-rain" inert></i> {{weather.name}}</span>{{/if}}
+  {{#each events}}<span class="tb-chip event {{#if gm}}gm{{/if}}" data-tooltip="{{#if text}}{{text}}{{else}}{{title}}{{/if}}{{#if gm}}<br><i>Only you see this.</i>{{/if}}"><i class="{{icon}}" inert></i> {{title}}</span>{{/each}}
+  {{#if isGM}}
+  <span class="tb-gm">
+    {{#each trackers}}<button type="button" class="tb-tracker" data-action="openTracker" data-tracker="{{id}}" data-tooltip="{{title}}"><i class="{{icon}}" inert></i></button>{{/each}}
+    {{#if d.dawnPending}}
+    <button type="button" class="tb-dawn" data-action="dawn"><i class="fa-solid fa-cloud-sun" inert></i> Resolve the dawn</button>
+    {{else}}
+    <button type="button" data-action="downtime" data-tooltip="Spend downtime: each character sleeps and performs a task"><i class="fa-solid fa-campground" inert></i></button>
+    <button type="button" data-action="travel" data-tooltip="Travel"><i class="fa-solid fa-route" inert></i></button>
+    <button type="button" data-action="passTime" data-tooltip="{{nextLabel}}"><i class="fa-solid fa-forward" inert></i></button>
+    {{/if}}
+  </span>
+  {{/if}}
+</div>

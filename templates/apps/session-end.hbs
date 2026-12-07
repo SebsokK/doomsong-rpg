@@ -1,0 +1,66 @@
+<div class="se-shell">
+<div class="se-scroll">
+  <p class="se-intro">Each character gains 1xp for surviving the session and 1xp for a concrete step towards their goal; a character who achieved their goal gains another 1xp, and the goal is erased. No character can hold more than 10xp.</p>
+
+  <table class="se-pcs">
+    <thead>
+      <tr>
+        <th>Character</th>
+        <th class="c" data-tooltip="Survived the session">Survival</th>
+        <th class="c" data-tooltip="Made a concrete step towards their goal">Goal</th>
+        <th class="c" data-tooltip="Achieved their goal: it is erased from the sheet">Achieved</th>
+        <th class="c" data-tooltip="Gifts of Fortune’s Blessing">Blessed</th>
+        <th class="r">XP</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each pcs}}
+      <tr>
+        <td class="se-pc">
+          <img src="{{img}}" alt="">
+          <div><b>{{name}}</b>{{#if goal}}<small>Goal: {{goal}}</small>{{else}}<small class="none">No goal</small>{{/if}}</div>
+        </td>
+        <td class="c"><input type="checkbox" name="pc.{{id}}.survived" {{checked survived}}></td>
+        <td class="c"><input type="checkbox" name="pc.{{id}}.step" {{checked step}}></td>
+        <td class="c"><input type="checkbox" name="pc.{{id}}.achieved" {{checked achieved}} {{disabled (not goal)}}></td>
+        <td class="c se-blessed">{{#if blessed}}+{{blessed}}{{else}}–{{/if}}</td>
+        <td class="r se-xp">
+          {{xp}} <i class="fa-solid fa-arrow-right" inert></i> <b>{{after}}</b>
+          {{#if gain}}<span class="se-gain">+{{gain}}</span>{{/if}}
+          {{#if wasted}}<small class="se-wasted" data-tooltip="Above 10xp, xp is wasted">{{wasted}} wasted</small>{{/if}}
+        </td>
+      </tr>
+      {{else}}
+      <tr><td colspan="6" class="ds-empty">There are no player characters.</td></tr>
+      {{/each}}
+    </tbody>
+  </table>
+
+  <label class="se-guild"><input type="checkbox" name="guild" {{checked guild}}> <span><b>Guild Marches.</b> The party’s mission{{#if guildName}} for {{guildName}}{{/if}} was a success: every character gains 1xp.</span></label>
+
+  <section class="se-fortune">
+    <header>
+      <h3 class="blackletter">Fortune’s Blessing</h3>
+      <p>Each player, the Gamemaster included, awards 1xp to another player’s character for something bold or interesting they did, and says why.</p>
+    </header>
+    <ol>
+      {{#each blessings}}
+      <li class="{{status}}">
+        <span class="se-user" style="--user-color: {{color}}"><i class="fa-solid {{#if isGM}}fa-crown{{else}}fa-user{{/if}}" inert></i> {{name}}</span>
+        <select name="bless.{{userId}}.actor">
+          <option value="">—</option>
+          {{#each choices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+        </select>
+        <input type="text" name="bless.{{userId}}.reason" value="{{reason}}" placeholder="For what?">
+        <span class="se-status">{{#if asking}}<i class="fa-solid fa-spinner fa-spin" inert></i> {{/if}}{{statusLabel}}</span>
+      </li>
+      {{/each}}
+    </ol>
+  </section>
+</div>
+
+<footer class="se-footer">
+  <button type="button" data-action="ask" {{disabled (not canAskAny)}}><i class="fa-solid fa-paper-plane" inert></i> Ask the players</button>
+  <button type="button" class="se-award" data-action="award"><i class="fa-solid fa-feather-pointed" inert></i> Award XP{{#if waiting}} <small>(some players are still choosing)</small>{{/if}}</button>
+</footer>
+</div>

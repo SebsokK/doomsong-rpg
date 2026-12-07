@@ -1,0 +1,22 @@
+<header class="ds-pc-head {{#if death}}dead{{/if}}">
+  <img class="ds-portrait" src="{{actor.img}}" alt="{{actor.name}}" data-action="editImage" data-edit="img" data-tooltip="Change portrait">
+  {{#if death}}
+  <div class="ds-dead-seal">
+    <img src="{{death.skull}}" alt="">
+    <span class="blackletter">Dead</span>
+    {{#if death.canUndo}}<a data-action="undoDeath" data-tooltip="Undo this death{{#if death.familiar}} (and {{death.familiar}}’s){{/if}}"><i class="fa-solid fa-rotate-left" inert></i> Undo</a>{{/if}}
+  </div>
+  {{/if}}
+  <div class="ds-pc-names">
+    <input class="ds-nick blackletter" type="text" name="name" value="{{actor.name}}" placeholder="Nickname" aria-label="Nickname" {{disabled (not editable)}}>
+    <label class="ds-birth">born <input type="text" name="system.details.birthName" value="{{system.details.birthName}}" placeholder="birth name" {{disabled (not editable)}}></label>
+    {{#if office}}<a class="ds-office-badge" data-action="openOffice" data-tooltip="Guild Role in {{office.guild}}: open the Role Sheet"><i class="{{office.icon}}" inert></i> {{office.name}}</a>{{/if}}
+    {{#if lifePaths}}<button type="button" class="ds-lp-open" data-action="openLifePath" data-tooltip="Create this character by following the Life Paths"><i class="fa-solid fa-signs-post" inert></i> Life Path</button>{{/if}}
+  </div>
+  <div class="ds-pc-fields">
+    <label class="hfield"><b>Player</b><input type="text" name="system.details.player" value="{{system.details.player}}" {{disabled (not editable)}}></label>
+    <label class="hfield heresy"><b>Heresy</b><input type="text" name="system.details.heresy" value="{{system.details.heresy}}" {{disabled (not editable)}}></label>
+    <label class="hfield"><b>Vow</b><input type="text" name="system.details.vow" value="{{system.details.vow}}" {{disabled (not editable)}}></label>
+    <label class="hfield"><b>Goal</b><input type="text" name="system.details.goal" value="{{system.details.goal}}" {{disabled (not editable)}}></label>
+  </div>
+</header>

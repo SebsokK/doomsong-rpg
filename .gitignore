@@ -1,0 +1,12 @@
+# Release archives are attached to GitHub releases, not committed
+*.zip
+
+# Development scripts that read the books (kept in the private content module)
+_dev/
+
+# Editor and OS clutter
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

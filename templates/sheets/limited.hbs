@@ -1,0 +1,10 @@
+<div class="ds-limited">
+  <div class="ds-limited-frame">
+    <img class="ds-limited-portrait" src="{{actor.img}}" alt="">
+  </div>
+  <h1 class="ds-limited-name blackletter">{{actor.name}}</h1>
+  {{#if limited.subtitle}}<p class="ds-limited-sub">{{limited.subtitle}}</p>{{/if}}
+  {{#if limited.html}}
+  <div class="ds-limited-text ds-prose">{{{limited.html}}}</div>
+  {{/if}}
+</div>

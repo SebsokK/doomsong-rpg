@@ -1,0 +1,81 @@
+<section class="tab gs-tab-guildhall {{tab.cssClass}}" data-group="primary" data-tab="guildhall">
+  <div class="gh-construction ds-box">
+    <div class="ds-gear-head">
+      <h3 class="ds-ink-label">Construction</h3>
+      <span class="ds-slots">{{guildhall.builtCount}} / {{guildhall.facilities.length}} facilities</span>
+    </div>
+    {{#with guildhall.construction}}
+    <div class="gh-project">
+      <i class="{{#if facilityDef.icon}}{{facilityDef.icon}}{{else}}fa-solid fa-trowel-bricks{{/if}} gh-project-icon" inert></i>
+      <div class="gh-project-body">
+        <b class="blackletter">{{facilityDef.name}}</b>{{#if siteDef}} <small>on the {{siteDef.name}}</small>{{/if}}
+        <span class="gh-bar"><i style="width: {{pct}}%"></i></span>
+        <small>Begun on the {{startLabel}} · {{weeks}} {{#if (eq weeks 1)}}week{{else}}weeks{{/if}} ·
+          {{#if left}}<b>{{left}} {{#if (eq left 1)}}day{{else}}days{{/if}} left</b>, finished at dawn on the {{endLabel}}{{else}}<b>finished at the next dawn</b>{{/if}}</small>
+      </div>
+      {{#if @root.isGM}}
+      <div class="gh-project-ctl">
+        <a class="ds-ctl" data-action="shiftConstruction" data-roll="1d6" data-tooltip="Hurry it along: −D6 days (a builder’s help)"><i class="fa-solid fa-person-digging" inert></i></a>
+        <a class="ds-ctl" data-action="shiftConstruction" data-days="-1" data-tooltip="One day sooner"><i class="fa-solid fa-backward-step" inert></i></a>
+        <a class="ds-ctl" data-action="shiftConstruction" data-days="1" data-tooltip="One day later"><i class="fa-solid fa-forward-step" inert></i></a>
+        <a class="ds-ctl" data-action="completeConstruction" data-tooltip="Finish it now"><i class="fa-solid fa-flag-checkered" inert></i></a>
+        <a class="ds-ctl" data-action="cancelConstruction" data-tooltip="Give it up"><i class="fa-solid fa-xmark" inert></i></a>
+      </div>
+      {{/if}}
+    </div>
+    {{else}}
+      {{#if guildhall.canStart}}
+      <div class="gh-start">
+        {{#if guildhall.toBuild.length}}
+        <label>Build <select name="ghFacility">{{#each guildhall.toBuild}}<option value="{{id}}">{{name}}</option>{{/each}}</select></label>
+        {{#if guildhall.sites.length}}<label>on <select name="ghSite">{{#each guildhall.freeSites}}<option value="{{id}}">{{name}}{{#if timeLabel}} ({{timeLabel}}){{/if}}</option>{{/each}}</select></label>{{/if}}
+        <button type="button" data-action="startConstruction"><i class="fa-solid fa-trowel-bricks" inert></i> Begin ({{guildhall.formula}} weeks)</button>
+        {{else}}
+        <p class="ds-hint">Every facility is built.</p>
+        {{/if}}
+      </div>
+      {{else}}
+      <p class="ds-hint">No construction under way. The Gamemaster starts one when the Guild decides what to build.</p>
+      {{/if}}
+    {{/with}}
+  </div>
+
+  {{#if guildhall.sites.length}}
+  <div class="ds-box">
+    <div class="ds-gear-head"><h3 class="ds-ink-label">Construction Sites</h3></div>
+    <ol class="gh-sites">
+      {{#each guildhall.sites}}
+      <li class="{{#if facility}}built{{/if}} {{#if busy}}busy{{/if}}">
+        <b>{{name}}</b>
+        {{#if facility}}<span class="gh-on"><i class="fa-solid fa-landmark" inert></i> {{facility}}</span>
+        {{else if busy}}<span class="gh-on"><i class="fa-solid fa-trowel-bricks" inert></i> Under construction</span>
+        {{else}}<span class="gh-free">Free</span>{{/if}}
+        {{#if text}}<p>{{text}}</p>{{/if}}
+        {{#if timeLabel}}<small class="gh-time">{{timeLabel}}</small>{{/if}}
+        {{#if secret}}<p class="gh-secret"><i class="fa-solid fa-eye-slash" data-tooltip="Only the Gamemaster sees this"></i> {{secret}}</p>{{/if}}
+      </li>
+      {{/each}}
+    </ol>
+  </div>
+  {{/if}}
+
+  <div class="ds-box">
+    <div class="ds-gear-head"><h3 class="ds-ink-label">Facilities</h3></div>
+    <ol class="gh-facilities">
+      {{#each guildhall.facilities}}
+      <li class="{{#if built}}built{{else if building}}building{{else}}unbuilt{{/if}}" data-facility="{{id}}">
+        <i class="{{#if icon}}{{icon}}{{else}}fa-solid fa-landmark{{/if}} gh-fac-icon" inert></i>
+        <div class="gh-fac-body">
+          <b>{{name}}</b>
+          {{#if built}}<small>{{#if site}}on the {{site}}{{/if}}{{#if since}}, finished on the {{since}}{{/if}}</small>
+          {{else if building}}<small>under construction</small>
+          {{else}}<small>not built</small>{{/if}}
+          {{#if text}}<p>{{text}}</p>{{/if}}
+          {{#if officeName}}<p class="gh-office"><i class="fa-solid fa-user-tie" inert></i> Unlocks the {{officeName}} role.</p>{{/if}}
+        </div>
+        {{#if built}}{{#if @root.isGM}}<a class="ds-ctl" data-action="removeFacility" data-tooltip="Pull it down"><i class="fa-solid fa-xmark" inert></i></a>{{/if}}{{/if}}
+      </li>
+      {{/each}}
+    </ol>
+  </div>
+</section>

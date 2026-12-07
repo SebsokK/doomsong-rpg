@@ -1,0 +1,121 @@
+<li class="chat-message message flexcol doomsong ds-check-message {{#if isWhisper}}whisper{{/if}} {{#if message.blind}}blind{{/if}}" data-message-id="{{message.id}}">
+  <header class="message-header ds-msg-head">
+    {{#if speakerImg}}<img class="ds-msg-av" src="{{speakerImg}}" alt="">{{/if}}
+    <h4 class="message-sender">{{alias}}</h4>
+    <span class="message-metadata">
+      <time class="message-timestamp">{{timestamp}}</time>
+      {{#if canDelete}}
+      <a aria-label="Delete" class="message-delete" data-action="deleteMessage"><i class="fa-solid fa-trash" inert></i></a>
+      {{/if}}
+      {{#if canClose}}
+      <a aria-label="Dismiss" class="message-dismiss" data-action="dismissMessage"><i class="fa-solid fa-xmark" inert></i></a>
+      {{/if}}
+    </span>
+    {{#if isWhisper}}<span class="whisper-to">To: {{whisperTo}}</span>{{/if}}
+  </header>
+
+  <div class="message-content ds-card">
+    {{#if isPrivate}}
+    <div class="ds-card-title"><span class="blackletter">{{checkLabel}}</span><small>rolled in secret</small></div>
+    <div class="ds-card-secret">The dice are hidden from you.</div>
+    {{else}}
+
+    <div class="ds-card-title">
+      <i class="{{icon}}"></i>
+      <span class="blackletter">{{title}}</span>
+      <small>{{#if subtitle}}{{subtitle}} · {{/if}}{{#if auto}}{{autoLabel}}{{else}}{{mode.label}}{{/if}}</small>
+    </div>
+
+    {{#if target}}
+    <div class="ds-card-target">
+      <span class="sc">versus</span> <img src="{{target.img}}" alt=""> <b>{{target.name}}</b>
+      {{#if attack.footingSpent}}<span class="ds-chip">spent {{attack.footingSpent}} footing</span>{{/if}}
+      {{#if attack.blocked}}<span class="ds-chip">shield block</span>{{/if}}
+    </div>
+    {{/if}}
+
+    <div class="ds-dice-line">
+      {{#if auto}}
+      <div class="ds-auto">
+        <img src="{{cfg.ASSETS.skull}}" alt="">
+        <span>{{#if (eq auto "daunting")}}Daunting: automatically <b>under</b>{{else}}Trivial: automatically <b>over</b>{{/if}}</span>
+      </div>
+      {{else}}
+      {{#each dice}}<img class="ds-die {{#if kept}}kept{{else}}gone{{/if}}" src="{{img}}" alt="{{value}}">{{/each}}
+      <span class="op blackletter">{{signed system.modifier}}</span>
+      <span class="op">=</span>
+      <span class="ds-total blackletter">{{total}}</span>
+      {{/if}}
+      <span class="ds-vs"><b class="blackletter">{{system.difficulty}}</b>difficulty</span>
+    </div>
+
+    {{#if (or system.modifierParts.length system.difficultyParts.length)}}
+    <div class="ds-modchips">
+      {{#each system.modifierParts}}<span>{{label}} {{signed value}}</span>{{/each}}
+      {{#each system.difficultyParts}}<span class="diff">{{label}} {{value}}</span>{{/each}}
+    </div>
+    {{/if}}
+
+    <div class="ds-result ds-result-{{system.row}}">
+      <span class="sc">{{#if coin.flipped}}After the Doomcoin{{else}}Result{{/if}}</span>
+      <b class="blackletter">{{resultLabel}}</b>
+    </div>
+
+    {{#if attack.capped}}
+    <div class="ds-card-note">Without heavy damage, this attack is capped at 3 over.</div>
+    {{/if}}
+
+    <div class="ds-etable">
+      {{#each rows}}
+      <div class="er {{#if hit}}hit{{/if}} {{#if dim}}dim{{/if}} {{#if reachable}}reachable{{/if}}">
+        <div class="er-key">{{#if icon}}<img src="{{icon}}" alt="">{{else}}{{label}}{{/if}}</div>
+        <div class="er-text"><b>{{name}}.</b> {{{text}}}</div>
+      </div>
+      {{/each}}
+    </div>
+
+    <div class="ds-coin-bar {{#if coin.mandatory}}mandatory{{/if}} {{#if coin.forced}}forced{{/if}} {{#if coin.flipped}}flipped{{/if}}">
+      {{#if coin.flipped}}
+      <div class="ds-coin-face {{#if coin.just}}just{{/if}} {{coin.face}}"><img src="{{coin.img}}" alt="{{coin.face}}"></div>
+      <div class="txt">
+        <b>{{#if (eq coin.face "crest")}}Crest: one step better{{else}}Skull: one step worse{{/if}}</b>
+        Flipped by {{coin.name}}{{#if coin.forced}}, forced by the GM; the coin returns to the GM{{else if system.npc}}; the coin returns to the GM{{else}}, who is now doomed{{/if}}.
+        {{#if (gt coin.flips 1)}}<em>(flip {{coin.flips}})</em>{{/if}}
+      </div>
+      {{#if coin.canReflip}}
+      <a class="ds-btn small" data-ds-action="reflip" data-tooltip="Abilities may allow flipping the coin again"><i class="fa-solid fa-rotate"></i> Re-flip</a>
+      {{/if}}
+      {{else}}
+      <a class="ds-coin {{#unless coin.canFlip}}disabled{{/unless}}" {{#if coin.canFlip}}data-ds-action="flip"{{/if}} data-tooltip="{{coin.flipLabel}}">
+        <img src="{{cfg.ASSETS.crest}}" alt="Doomcoin">
+      </a>
+      <div class="txt">
+        {{#if coin.mandatory}}
+        <b>The Doomcoin must be flipped</b>
+        This check is {{autoLabel}}.
+        {{else if coin.canFlip}}
+        <b>{{coin.flipLabel}}?</b>
+        Crest: one step better. Skull: one step worse.
+        {{else}}
+        <b>The Doomcoin</b>
+        {{#if coin.note}}{{coin.note}}{{else}}The roller or an ally may flip it.{{/if}}
+        {{/if}}
+      </div>
+      {{#if coin.canForce}}
+      <a class="ds-btn small blood" data-ds-action="force" data-tooltip="The doomed player must flip; the coin then returns to the GM"><i class="fa-solid fa-hand-point-right"></i> Force</a>
+      {{/if}}
+      {{/if}}
+    </div>
+
+    {{#if consequences.length}}
+    <div class="ds-apply">
+      {{#each consequences}}
+      <a class="ds-btn {{#if done}}done{{/if}} {{#if disabled}}disabled{{/if}}" {{#unless (or done disabled)}}data-ds-action="apply" data-id="{{id}}"{{/unless}}>
+        <span>{{label}}</span><small>{{who}}</small>
+      </a>
+      {{/each}}
+    </div>
+    {{/if}}
+    {{/if}}
+  </div>
+</li>

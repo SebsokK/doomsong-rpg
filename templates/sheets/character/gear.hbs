@@ -1,0 +1,30 @@
+<section class="tab ds-tab-gear {{tab.cssClass}}" data-group="primary" data-tab="gear">
+  {{#each (array "ready" "stowed") as |loc|}}
+  <div class="ds-gear-block">
+    <div class="ds-gear-head">
+      <h3 class="ds-ink-label">{{#if (eq loc "ready")}}Ready{{else}}Stowed{{/if}}</h3>
+      <span class="ds-slots">{{lookup ../slots loc}} slots</span>
+      {{#if ../editable}}
+      <a class="ds-add" data-action="createItem" data-type="gear" data-location="{{loc}}"><i class="fa-solid fa-plus"></i> Gear</a>
+      {{/if}}
+    </div>
+    <div class="ds-gear-grid" data-location="{{loc}}">
+      {{#each (lookup ../gear loc)}}
+      <div class="ds-gear-cell draggable {{#if bulky}}bulky{{/if}}" data-item-id="{{id}}">
+        <img src="{{img}}" alt="">
+        <a class="nm" data-action="editItem" data-tooltip-html="{{tip}}" data-tooltip-class="ds-lp-tooltip ds-item-tooltip">{{name}}</a>
+        {{#if (gt qty 1)}}<span class="qty">×{{qty}}</span>{{/if}}
+        {{#if @root.editable}}
+        <a class="ds-ctl" data-action="toggleItem" data-field="system.location" data-values="ready,stowed" data-tooltip="{{#if (eq loc "ready")}}Stow{{else}}Ready{{/if}}"><i class="fa-solid {{#if (eq loc "ready")}}fa-arrow-down{{else}}fa-arrow-up{{/if}}" inert></i></a>
+        <a class="ds-ctl" data-action="deleteItem" data-tooltip="Remove"><i class="fa-solid fa-xmark" inert></i></a>
+        {{/if}}
+      </div>
+      {{else}}
+      <div class="ds-gear-cell empty">Nothing {{loc}}.</div>
+      {{/each}}
+      {{#each (lookup ../fillers loc)}}<div class="ds-gear-cell free"></div>{{/each}}
+    </div>
+  </div>
+  {{/each}}
+  <p class="ds-hint">A small item takes one slot, a bulky item two; consumables stack by six in one slot. Armour must be ready to be worn, weapons ready to be used.</p>
+</section>

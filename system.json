@@ -1,0 +1,65 @@
+{
+  "id": "doomsong-rpg",
+  "title": "Doomsong",
+  "description": "An unofficial game system for playing Doomsong, the grim dark-ages roleplaying game, in Foundry Virtual Tabletop. Checks and the Doomcoin, special checks, the act-by-act combat round, character sheets and book-style NPC statblocks.",
+  "version": "0.1.0",
+  "authors": [
+    { "name": "SebsokK", "url": "https://github.com/SebsokK" }
+  ],
+  "url": "https://github.com/SebsokK/doomsong-rpg",
+  "manifest": "https://github.com/SebsokK/doomsong-rpg/releases/latest/download/system.json",
+  "download": "https://github.com/SebsokK/doomsong-rpg/releases/download/v0.1.0/doomsong-rpg.zip",
+  "readme": "https://github.com/SebsokK/doomsong-rpg/blob/main/README.md",
+  "license": "LICENSE",
+  "media": [
+    {
+      "type": "setup",
+      "url": "systems/doomsong-rpg/assets/setup/setup.webp",
+      "thumbnail": "systems/doomsong-rpg/assets/setup/setup-thumb.webp"
+    }
+  ],
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.360"
+  },
+  "esmodules": ["doomsong.mjs"],
+  "styles": [
+    { "src": "styles/doomsong.css" }
+  ],
+  "languages": [
+    { "lang": "en", "name": "English", "path": "lang/en.json" }
+  ],
+  "documentTypes": {
+    "Actor": {
+      "character": { "htmlFields": ["biography", "notes"] },
+      "npc": { "htmlFields": ["description", "notes", "abilities.*.text", "moves.*.text"] },
+      "guild": { "htmlFields": ["contract", "notes"] }
+    },
+    "Item": {
+      "weapon": { "htmlFields": ["description"] },
+      "armour": { "htmlFields": ["description"] },
+      "gear": { "htmlFields": ["description"] },
+      "trait": { "htmlFields": ["description"] },
+      "ability": { "htmlFields": ["description"] },
+      "condition": { "htmlFields": ["description"] }
+    },
+    "ChatMessage": {
+      "check": {}
+    }
+  },
+  "socket": true,
+  "grid": {
+    "type": 1,
+    "distance": 1,
+    "units": "sq",
+    "diagonals": 0
+  },
+  "primaryTokenAttribute": "toughness",
+  "secondaryTokenAttribute": "footing",
+  "flags": {
+    "hotReload": {
+      "extensions": ["css", "hbs", "json"],
+      "paths": ["styles", "templates", "lang"]
+    }
+  }
+}

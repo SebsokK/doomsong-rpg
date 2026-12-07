@@ -1,0 +1,129 @@
+<div class="dw-shell">
+  <header class="dw-head">
+    <i class="fa-solid fa-cloud-sun" inert></i>
+    <div>
+      <h2 class="blackletter">{{d.dayName}}</h2>
+      <span class="sc">{{d.dayLabel}}, {{d.year}}</span>
+    </div>
+  </header>
+
+  <div class="dw-scroll">
+    <p class="dw-intro">A new day dawns. Check what happens, then apply: everything that lasted until dawn ends, and a summary is posted.</p>
+
+    {{#if scheduled.length}}
+    <section class="dw-sec dw-scheduled">
+      <h3 class="ds-ink-label">Come to Pass</h3>
+      {{#each scheduled}}
+      <p class="dw-note"><i class="{{icon}}" inert></i> <b>{{title}}.</b> {{text}}{{#if gm}} <i class="fa-solid fa-eye-slash" data-tooltip="Told only to you"></i>{{/if}}</p>
+      {{/each}}
+    </section>
+    {{/if}}
+
+    {{#if week.weather.length}}
+    <section class="dw-sec">
+      <h3 class="ds-ink-label">Weather</h3>
+      <label class="dw-check"><input type="checkbox" name="rollWeather" {{checked rollWeather}}> Roll the weather of the week{{#if weather}} <small>(now: {{weather.name}}{{#if weatherLasts}}, which lasts until the end of the week{{/if}})</small>{{/if}}</label>
+    </section>
+    {{/if}}
+
+    {{#if (or newWeek day.events.length)}}
+    <section class="dw-sec">
+      <h3 class="ds-ink-label">{{#if newWeek}}A New Week{{else}}Today{{/if}}</h3>
+      {{#if newWeek}}
+      {{#if week.sign}}<p class="dw-note"><b>{{d.weekLabel}}</b>{{#if week.house}}, in the House of {{week.house}} {{week.rising}}{{/if}}, under the Sign of {{week.sign}}.</p>{{/if}}
+      <label class="dw-check"><input type="checkbox" name="announceWeek" {{checked announceWeek}}> Announce the week and its prayer</label>
+      {{/if}}
+      {{#if day.events.length}}
+      <ul class="dw-events">{{#each day.events}}<li><i class="fa-solid {{#if night}}fa-moon{{else}}fa-sun{{/if}}" inert></i> <b>{{heading}}</b> {{text}}</li>{{/each}}</ul>
+      <label class="dw-check"><input type="checkbox" name="announceDay" {{checked announceDay}}> Announce today’s events to the players</label>
+      {{/if}}
+    </section>
+    {{/if}}
+
+    <section class="dw-sec">
+      <h3 class="ds-ink-label">Food and Sleep</h3>
+      <p class="dw-note">{{#if logged}}From yesterday’s downtime.{{else}}No downtime was recorded yesterday: uncheck whoever went without.{{/if}} Anyone who did not eat or sleep must [endure, difficulty 5].</p>
+      <table class="dw-meals">
+        <thead><tr><th>Character</th><th class="c">Ate</th><th class="c">Slept</th></tr></thead>
+        <tbody>
+          {{#each meals}}
+          <tr class="{{#unless (and ate slept)}}hungry{{/unless}}">
+            <td><img src="{{img}}" alt=""> {{name}}</td>
+            <td class="c"><input type="checkbox" name="meal.{{actorId}}.ate" {{checked ate}}></td>
+            <td class="c"><input type="checkbox" name="meal.{{actorId}}.slept" {{checked slept}}></td>
+          </tr>
+          {{else}}
+          <tr><td colspan="3" class="ds-empty">No characters.</td></tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </section>
+
+    {{#if mending.length}}
+    <section class="dw-sec">
+      <h3 class="ds-ink-label">On the Mend</h3>
+      {{#each mending}}
+      <label class="dw-check"><input type="checkbox" name="mend.{{actorId}}.{{itemId}}" {{checked apply}}>
+        {{actor}}: <b>{{name}}</b> — {{#if heals}}<span class="dw-good">{{#if injury}}Healed{{#if permanent}}, becomes a trait{{/if}}{{else}}Ends{{/if}}</span>{{else}}{{days}} days left, then one less{{/if}}</label>
+      {{/each}}
+    </section>
+    {{/if}}
+
+    {{#if diseases.length}}
+    <section class="dw-sec dw-diseases">
+      <h3 class="ds-ink-label">Diseases</h3>
+      {{#each diseases}}
+      <label class="dw-check"><input type="checkbox" name="disease.{{actorId}}.{{itemId}}" {{checked apply}}> <img src="{{img}}" alt="">
+        {{actor}}: <b>{{name}}</b> <small>(Stage {{stage}}{{#if max}} of {{max}}{{/if}})</small> —
+        {{#each parts}}{{#if bad}}<span class="dw-bad">{{text}}</span>{{else}}{{text}}{{/if}}{{#unless @last}}; {{/unless}}{{/each}}</label>
+      {{/each}}
+    </section>
+    {{/if}}
+
+    {{#if heresy}}
+    <section class="dw-sec dw-heresy">
+      <h3 class="ds-ink-label">Heresy <small>(only you and their players are told)</small></h3>
+      {{#each familiars}}
+      <label class="dw-check"><input type="checkbox" name="familiar.{{actorId}}" {{checked together}}> <img src="{{img}}" alt="">
+        {{name}} and {{familiar}} were within a mile of each other {{#unless together}}<span class="dw-bad">— both die</span>{{/unless}}</label>
+      {{/each}}
+      {{#each counters}}
+      <label class="dw-check"><input type="checkbox" name="counter.{{actorId}}" {{checked apply}}>
+        {{name}}: {{label}} {{value}}. <span class="dw-bad">{{text}}</span></label>
+      {{/each}}
+      {{#each godDawns}}
+      <label class="dw-check"><input type="checkbox" name="godDawn.{{actorId}}" {{checked apply}} {{disabled must}}>
+        {{name}}: {{label}} <small>({{god}}{{#if must}}, required{{/if}}): the Advancement window opens for them</small></label>
+      {{/each}}
+    </section>
+    {{/if}}
+
+    {{#if hasGuildNews}}
+    <section class="dw-sec dw-guildhall">
+      <h3 class="ds-ink-label">The Guildhall</h3>
+      {{#each guildNews.completions}}
+      <label class="dw-check"><input type="checkbox" name="guildDone.{{guildId}}" {{checked apply}}> <i class="fa-solid fa-flag-checkered" inert></i>
+        {{guild}}: the <b>{{facility}}</b> is finished</label>
+      {{/each}}
+      {{#each guildNews.events}}
+      <p class="dw-note"><i class="fa-solid fa-eye-slash" data-tooltip="Told only to you"></i> <b>{{site}}</b> ({{facility}}): {{text}}</p>
+      {{/each}}
+    </section>
+    {{/if}}
+
+    {{#if dying.length}}
+    <section class="dw-sec">
+      <h3 class="ds-ink-label">The Dying</h3>
+      <p class="dw-note">Flip the Doomcoin for each: crest, they gain 1 toughness; skull, they die.</p>
+      {{#each dying}}
+      <label class="dw-check"><input type="checkbox" name="dying.{{actorId}}" {{checked apply}}> <img src="{{img}}" alt=""> {{name}}</label>
+      {{/each}}
+    </section>
+    {{/if}}
+  </div>
+
+  <footer class="dw-footer">
+    {{#if hungry}}<span class="dw-warn"><i class="fa-solid fa-triangle-exclamation" inert></i> {{hungry}} must endure</span>{{/if}}
+    <button type="button" class="dw-apply" data-action="apply"><i class="fa-solid fa-sun" inert></i> Let the day begin</button>
+  </footer>
+</div>

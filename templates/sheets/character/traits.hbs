@@ -1,0 +1,111 @@
+<section class="tab ds-tab-traits {{tab.cssClass}}" data-group="primary" data-tab="traits">
+  {{#if heresy}}
+  <div class="ds-box ds-heresy {{#if heresy.avowed}}avowed{{/if}}">
+    <div class="ds-gear-head">
+      <h3 class="ds-ink-label">Heresy</h3>
+      {{#if heresy.canBecome}}<a class="ds-add" data-action="becomeWycce"><i class="fa-solid fa-eye" inert></i> Make a wycce…</a>{{/if}}
+      {{#if heresy.canChooseFamiliar}}<a class="ds-add" data-action="becomeWycce"><i class="fa-solid fa-paw" inert></i> Choose a familiar…</a>{{/if}}
+    </div>
+    {{#if heresy.god}}
+    <div class="ds-heresy-god">
+      <span class="ds-heresy-title">{{heresy.god.prefix}} <b class="blackletter">{{heresy.god.name}}</b></span>
+      {{#if heresy.avowed}}<span class="ds-heresy-tag">Avowed</span>{{else if heresy.vowBroken}}<span class="ds-heresy-tag broken">Vow broken</span>{{else}}<span class="ds-heresy-tag muted">Heretic, not a wycce</span>{{/if}}
+      {{#if heresy.isGM}}
+        {{#if heresy.avowed}}<a class="ds-ctl" data-action="breakVow" data-tooltip="The vow was broken: remove Avowed"><i class="fa-solid fa-heart-crack" inert></i></a>{{/if}}
+        {{#if heresy.vowBroken}}<a class="ds-ctl" data-action="atone" data-tooltip="They atoned: Avowed again"><i class="fa-solid fa-hands-praying" inert></i></a>{{/if}}
+      {{/if}}
+    </div>
+    {{#if heresy.vow}}<p class="ds-heresy-vow"><span class="sc">Vow</span> <em>{{heresy.vow}}</em></p>{{/if}}
+    {{else if heresy.isGM}}
+    <p class="ds-hint">No heresy. When a Traitor God favours this character, make them a wycce.</p>
+    {{/if}}
+
+    {{#if heresy.counter}}
+    <div class="ds-heresy-counter {{#if heresy.counter.danger}}danger{{/if}}" data-tooltip="{{heresy.counter.text}}">
+      <span class="sc">{{heresy.counter.label}}</span>
+      <span class="ds-heresy-bar"><i style="width: {{heresy.counter.pct}}%"></i></span>
+      <input type="number" name="system.wycce.counter" value="{{heresy.counter.value}}" min="0" {{disabled (not editable)}}>
+      <small>/ {{heresy.counter.max}}</small>
+    </div>
+    {{/if}}
+
+    {{#each heresy.marks}}
+    <label class="ds-heresy-mark"><span class="sc">{{label}}</span><input type="text" name="system.wycce.marks.{{key}}" value="{{value}}" {{disabled (not @root.editable)}}></label>
+    {{/each}}
+
+    {{#if heresy.dawn}}<p class="ds-heresy-dawn"><i class="fa-solid fa-sun" inert></i> {{heresy.dawn}}: at dawn.</p>{{/if}}
+
+    {{#if heresy.familiar}}
+    <div class="ds-familiar {{#if heresy.familiar.tattoo}}tattoo{{/if}} {{#if heresy.familiar.dead}}dead{{/if}}">
+      <img src="{{heresy.familiar.img}}" alt="" data-action="openFamiliar" data-tooltip="Open its statblock">
+      <div class="ds-familiar-body">
+        <a class="nm" data-action="openFamiliar">{{heresy.familiar.name}}</a>
+        <small>{{heresy.familiar.traits}}</small>
+        <span class="ds-familiar-stats">
+          <span class="ds-pips" data-tooltip="Toughness, shared with {{@root.actor.name}}">{{#each heresy.familiar.toughness}}<i class="{{#if this}}f{{/if}}"></i>{{/each}}</span>
+          <span class="ds-familiar-footing" data-tooltip="Footing">{{heresy.familiar.footing}}/{{heresy.familiar.footingMax}}</span>
+        </span>
+        {{#if heresy.familiar.tattoo}}<em class="ds-familiar-state">A tattoo on {{@root.actor.name}}’s skin: safe from harm.</em>{{/if}}
+      </div>
+      <div class="ds-familiar-ctl">
+        <a class="ds-fam-btn" data-action="familiarSenses" data-tooltip="Take control of its token and see what it sees"><i class="fa-solid fa-eye" inert></i> Its senses</a>
+        {{#if heresy.familiar.canTattoo}}{{#if @root.editable}}<a class="ds-fam-btn {{#if heresy.familiar.tattoo}}on{{/if}}" data-action="familiarTattoo" data-tooltip="{{#if heresy.familiar.tattoo}}The familiar comes out of the skin: toughness is shared again{{else}}Familiar level 3: it sinks into the skin as a tattoo, safe from harm{{/if}}"><i class="fa-solid fa-feather-pointed" inert></i> {{#if heresy.familiar.tattoo}}Come out{{else}}Tattoo{{/if}}</a>{{/if}}{{/if}}
+      </div>
+    </div>
+    <p class="ds-hint">If either loses toughness, suffers damage or dies, so does the other. Apart by a mile or more at dawn, both die.</p>
+    {{else if heresy.missing}}
+    <p class="ds-hint">The familiar’s actor is gone.{{#if heresy.isGM}} <a data-action="unbindFamiliar">Forget it</a>.{{/if}}</p>
+    {{else if heresy.noFamiliar}}
+    {{else if heresy.avowed}}
+    <p class="ds-hint">No familiar yet.</p>
+    {{/if}}
+  </div>
+  {{/if}}
+
+  <div class="ds-box">
+    <div class="ds-gear-head">
+      <h3 class="ds-ink-label">Traits</h3>
+      {{#if editable}}<a class="ds-add" data-action="createItem" data-type="trait"><i class="fa-solid fa-plus"></i> Trait</a>{{/if}}
+    </div>
+    <div class="ds-traits">
+      {{#each traits}}
+      <span class="ds-trait draggable {{#if system.defining}}defining{{/if}}" data-item-id="{{id}}">
+        <a data-action="editItem" data-tooltip-html="{{tip}}" data-tooltip-class="ds-lp-tooltip ds-item-tooltip">{{name}}</a>
+        {{#if @root.editable}}
+        <a class="ds-ctl" data-action="toggleItem" data-field="system.defining" data-tooltip="{{#if system.defining}}Defining trait{{else}}Make defining{{/if}}"><i class="fa-solid fa-crown" inert></i></a>
+        <a class="ds-ctl" data-action="deleteItem" data-tooltip="Remove"><i class="fa-solid fa-xmark" inert></i></a>
+        {{/if}}
+      </span>
+      {{else}}
+      <span class="ds-empty">No traits yet. One of them should be defining.</span>
+      {{/each}}
+    </div>
+    <p class="ds-hint">Traits make a check helpful (+1) or perfect (+2), or hinder it (−1). A defining trait that is perfect gives +3.</p>
+  </div>
+
+  <div class="ds-box">
+    <div class="ds-gear-head">
+      <h3 class="ds-ink-label">Abilities</h3>
+      {{#if editable}}<a class="ds-add" data-action="createItem" data-type="ability"><i class="fa-solid fa-plus"></i> Ability</a>{{/if}}
+    </div>
+    <ol class="ds-abilities">
+      {{#each abilities}}
+      <li class="ds-ability draggable" data-item-id="{{id}}">
+        <header>
+          <img src="{{img}}" alt="">
+          <a class="nm" data-action="editItem" data-tooltip-html="{{tip}}" data-tooltip-class="ds-lp-tooltip ds-item-tooltip">{{name}}</a>
+          {{#if uses}}<span class="ds-uses" data-tooltip="Uses left">{{system.level}} {{#if (eq system.level 1)}}use{{else}}uses{{/if}}</span>{{else}}<span class="ds-pips">{{#each pips}}<i class="{{#if filled}}f{{/if}}"></i>{{/each}}</span>{{/if}}
+          {{#if @root.editable}}
+          {{#if uses}}<a class="ds-ctl" data-action="spendUse" data-tooltip="Use it (one less)"><i class="fa-solid fa-hand-sparkles" inert></i></a>{{/if}}
+          {{#if hex}}<a class="ds-ctl" data-action="craftHex" data-tooltip="Craft a hex (downtime)"><i class="fa-solid fa-hand-sparkles" inert></i></a>{{/if}}
+          <a class="ds-ctl" data-action="useItem" data-tooltip="Show in chat"><i class="fa-solid fa-comment" inert></i></a>
+          <a class="ds-ctl" data-action="deleteItem" data-tooltip="Remove"><i class="fa-solid fa-xmark" inert></i></a>
+          {{/if}}
+        </header>
+      </li>
+      {{else}}
+      <li class="ds-empty">No abilities.</li>
+      {{/each}}
+    </ol>
+  </div>
+</section>

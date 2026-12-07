@@ -1,0 +1,97 @@
+<div class="ab">
+  {{#unless combat}}
+  <div class="ab-empty">
+    <img src="{{cfg.ASSETS.crossroads}}" alt="">
+    <p>No encounter on this scene.{{#if isGM}} Select tokens, toggle their combat state, then come back here.{{/if}}</p>
+  </div>
+  {{else}}
+
+  {{!-- Top strip: round, phases, controls --}}
+  <div class="ab-top">
+    <div class="ab-round"><span class="ab-badge">{{#if started}}{{round}}{{else}}–{{/if}}</span>Round</div>
+    <div class="ab-track">
+      {{#each track}}
+      {{#if (eq id "retreat")}}
+      <span class="ab-acts-mini {{#if @root.inActs}}on{{/if}}">
+        {{#each @root.acts}}<img class="{{state}} {{#if live}}live{{/if}}" src="{{img}}" alt="{{n}}" data-tooltip="Act {{roman}}">{{/each}}
+      </span><span class="ab-arrow"></span>
+      {{/if}}
+      <span class="ab-ph {{#if on}}on{{/if}} {{#if done}}done{{/if}}">{{label}}</span>{{#unless @last}}<span class="ab-arrow"></span>{{/unless}}
+      {{/each}}
+    </div>
+    {{#if isGM}}
+    <div class="ab-gm">
+      {{#if started}}
+      <button type="button" data-action="addTimer" data-tooltip="Start a timer: an effect that happens in X rounds"><i class="fa-solid fa-hourglass-start" inert></i></button>
+      <button type="button" data-action="back" data-tooltip="Previous phase"><i class="fa-solid fa-backward-step" inert></i></button>
+      <button type="button" class="main" data-action="advance" data-tooltip="Next phase">
+        {{#if (eq phase "end")}}Next round{{else}}Next{{/if}} <i class="fa-solid fa-forward-step" inert></i>
+      </button>
+      <button type="button" data-action="endCombat" data-tooltip="End the combat"><i class="fa-solid fa-flag-checkered" inert></i></button>
+      {{else}}
+      <button type="button" class="main" data-action="startCombat"><i class="fa-solid fa-swords" inert></i> Begin the fight</button>
+      {{/if}}
+    </div>
+    {{/if}}
+  </div>
+
+  {{#if empty}}
+  <div class="ab-empty small"><p>No combatants yet.</p></div>
+  {{else}}
+
+  {{!-- The grid --}}
+  <div class="ab-grid">
+    <div class="h who">Combatant</div>
+    <div class="h hand">Dice</div>
+    {{#each acts}}
+    <div class="h act {{state}} {{#if live}}live{{/if}}"><img src="{{img}}" alt="">Act {{roman}}</div>
+    {{/each}}
+
+    {{#each party}}{{> "ds-ab-row" this}}{{/each}}
+    {{#if hasFoes}}
+    <div class="ab-divider">✠ Foes ✠</div>
+    {{#each foes}}{{> "ds-ab-row" this}}{{/each}}
+    {{/if}}
+  </div>
+  {{/if}}
+
+  {{!-- Effects that happen in X rounds --}}
+  {{#if timers.length}}
+  <div class="ab-timers">
+    <span class="lbl"><i class="fa-solid fa-hourglass-half" inert></i> In X rounds</span>
+    {{#each timers}}
+    <div class="ab-timer {{#if soon}}soon{{/if}} {{#if hidden}}secret{{/if}} {{#if kind}}kind-{{kind}}{{/if}}" data-timer-id="{{id}}"
+         data-tooltip="{{tooltip}}" {{#if @root.isGM}}data-action="editTimer"{{/if}}>
+      <span class="n">{{rounds}}</span>
+      {{#if img}}<img src="{{img}}" alt="">{{/if}}
+      <span class="tx"><b>{{label}}</b><small>{{when}}</small></span>
+      {{#if hidden}}<i class="fa-solid fa-eye-slash sec" inert></i>{{/if}}
+    </div>
+    {{/each}}
+  </div>
+  {{/if}}
+
+  {{!-- Footer: what is happening now --}}
+  <div class="ab-foot">
+    {{#if started}}
+    <span class="now">Now <b class="blackletter">{{phaseLabel}}</b>{{#if inActs}}{{#if actingNames}}<em>{{actingNames}}</em>{{/if}}{{/if}}</span>
+    <span class="hint">{{{hint}}}</span>
+    <span class="right">
+      {{#if inSet}}
+        {{#if isGM}}
+          {{#if foesInHand}}<button type="button" class="ds-btn" data-action="rollFoeDice"><i class="fa-solid fa-dice" inert></i> Roll foes' dice</button>{{/if}}
+          {{#if pending.length}}<span class="pending" data-tooltip="Still planning: {{#each pending}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}"><i class="fa-solid fa-feather" inert></i> {{pending.length}} planning</span>
+          {{else}}<span class="pending ok"><i class="fa-solid fa-stamp" inert></i> All plans sealed</span>{{/if}}
+        {{else if canConfirm}}
+          <button type="button" class="ds-btn {{#if confirmed}}on{{/if}}" data-action="confirmPlans">
+            <i class="fa-solid {{#if confirmed}}fa-stamp{{else}}fa-feather{{/if}}" inert></i> {{#if confirmed}}Plans sealed{{else}}Seal my plans{{/if}}
+          </button>
+        {{/if}}
+      {{/if}}
+    </span>
+    {{else}}
+    <span class="hint">{{#if isGM}}When everyone is in, begin the fight: footing is set to its maximum (halved, rounded up, for the surprised) and the first round starts.{{else}}The fight has not begun yet.{{/if}}</span>
+    {{/if}}
+  </div>
+  {{/unless}}
+</div>

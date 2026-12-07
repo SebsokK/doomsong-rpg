@@ -1,0 +1,94 @@
+<div class="rs-sheet">
+  {{#if missing}}
+  <p class="ds-hint">This Guild Role is not described by any active extension.</p>
+  {{else}}
+  <header class="rs-head">
+    <i class="{{office.icon}} rs-icon" inert></i>
+    <div class="rs-title">
+      <h2 class="blackletter">{{office.name}}</h2>
+      <small>{{guildName}}</small>
+    </div>
+    <div class="rs-holder">
+      {{#if holder.actor}}<a data-action="openHolder" data-tooltip="Open their sheet"><img src="{{holder.img}}" alt=""> {{holder.name}}</a>
+      {{else if holder.npc}}<span class="npc"><i class="fa-solid fa-user" inert></i> {{holder.name}} <small>(NPC)</small></span>
+      {{else}}<span class="vacant">Vacant</span>{{/if}}
+    </div>
+  </header>
+
+  <div class="rs-scroll">
+    {{#if requires.length}}
+    <p class="rs-requires {{#if locked}}locked{{/if}}">
+      <i class="fa-solid {{#if locked}}fa-lock{{else}}fa-key{{/if}}" inert></i>
+      Requires {{#each requires}}{{#unless @first}}{{#if @last}} and {{else}}, {{/if}}{{/unless}}<b class="{{#if (eq met false)}}unmet{{/if}}">{{label}}</b>{{/each}}.
+    </p>
+    {{/if}}
+    {{#if text}}<p class="rs-text">{{text}}</p>{{/if}}
+    {{#if notes}}<p class="rs-notes"><i class="fa-solid fa-eye-slash" data-tooltip="Only the Gamemaster sees this"></i> {{notes}}</p>{{/if}}
+
+    {{#if isGM}}
+    <div class="rs-gm">
+      <label>Holder
+        <select name="candidate">
+          {{#each candidates}}<option value="{{id}}">{{name}}{{#unless ok}} (needs {{why}}){{/unless}}{{#unless member}} (not a member){{/unless}}</option>{{/each}}
+        </select>
+      </label>
+      <button type="button" data-action="assign"><i class="fa-solid fa-user-check" inert></i> Give the role</button>
+      <span class="rs-or">or an NPC</span>
+      <input type="text" name="npc" placeholder="Name">
+      <button type="button" data-action="setNpc"><i class="fa-solid fa-user" inert></i></button>
+      {{#if holder}}<button type="button" class="rs-vacate" data-action="vacate" data-tooltip="Leave the role vacant"><i class="fa-solid fa-user-xmark" inert></i></button>{{/if}}
+    </div>
+    {{/if}}
+
+    <h3 class="ds-ink-label">Abilities</h3>
+    <ul class="rs-abilities">
+      {{#each abilities}}
+      <li><span class="nm">{{#if uuid}}<a class="content-link" draggable="true" data-link data-type="Item" data-uuid="{{uuid}}" data-tooltip="Open">{{name}}</a>{{else}}{{name}}{{/if}}</span>
+        <span class="lvl">Level {{level}}</span>{{#if start}}<small>starting</small>{{/if}}</li>
+      {{else}}
+      <li class="ds-empty">No abilities yet.</li>
+      {{/each}}
+    </ul>
+    <p class="ds-hint">These abilities come with the role and cannot be levelled up during downtime. The guild keeps their levels for the next holder.</p>
+
+    <h3 class="ds-ink-label">Tasks</h3>
+    <ol class="rs-tasks">
+      {{#each tasks}}
+      <li data-task="{{id}}" class="{{#if done}}done{{/if}}">
+        <div class="rs-task-head">
+          <span class="lbl">{{label}}</span>
+          {{#if count}}<span class="rs-count" data-tooltip="Completed">{{#if once}}<i class="fa-solid fa-check" inert></i>{{else}}×{{count}}{{/if}}</span>{{/if}}
+          {{#if @root.isGM}}
+            {{#unless done}}<a class="ds-ctl" data-action="complete" data-tooltip="Completed: apply its outcome"><i class="fa-solid fa-square-check" inert></i></a>{{/unless}}
+            {{#if count}}<a class="ds-ctl" data-action="uncount" data-tooltip="Count one less (the outcome is not undone)"><i class="fa-solid fa-minus" inert></i></a>{{/if}}
+          {{/if}}
+        </div>
+        {{#if outcome}}<p class="rs-outcome {{#if hidden}}secret{{/if}}">{{#if hidden}}<i class="fa-solid fa-eye-slash" data-tooltip="Hidden from the player until completed"></i> {{/if}}{{outcome}}</p>{{/if}}
+      </li>
+      {{/each}}
+    </ol>
+
+    {{#each lists}}
+    <div class="rs-list" data-list="{{key}}">
+      <h3 class="ds-ink-label">{{label}}</h3>
+      {{#if hint}}<p class="ds-hint">{{hint}}</p>{{/if}}
+      <ul>
+        {{#each entries}}
+        <li data-index="{{index}}"><b>{{name}}</b>{{#if text}} <span>{{text}}</span>{{/if}}
+          {{#if @root.isGM}}<a class="ds-ctl" data-action="listRemove" data-tooltip="Remove"><i class="fa-solid fa-xmark" inert></i></a>{{/if}}</li>
+        {{else}}
+        <li class="ds-empty">None yet.</li>
+        {{/each}}
+      </ul>
+      {{#if @root.isGM}}
+      <div class="rs-list-add">
+        {{#if options.length}}<select><option value=""></option>{{#each options}}<option>{{this}}</option>{{/each}}</select>{{/if}}
+        <input type="text" placeholder="{{#if options.length}}or another{{else}}Add…{{/if}}">
+        <button type="button" data-action="listAdd"><i class="fa-solid fa-plus" inert></i></button>
+      </div>
+      {{/if}}
+    </div>
+    {{/each}}
+  </div>
+  {{/if}}
+</div>

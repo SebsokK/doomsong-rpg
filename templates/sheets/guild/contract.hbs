@@ -1,0 +1,45 @@
+<section class="tab gs-tab-contract {{tab.cssClass}}" data-group="primary" data-tab="contract">
+  <article class="gs-contract">
+    <h2 class="blackletter">{{actor.name}}</h2>
+    <div class="gs-contract-text">
+      {{#if editable}}
+      <prose-mirror name="system.contract" value="{{system.contract}}" data-document-uuid="{{actor.uuid}}" toggled>{{{contractHTML}}}</prose-mirror>
+      {{else if contractHTML}}
+      <div class="ds-prose">{{{contractHTML}}}</div>
+      {{else}}
+      <p class="ds-empty">The terms of this contract have not been written down.</p>
+      {{/if}}
+    </div>
+
+    <h3 class="gs-sig-title">Signed</h3>
+    <ol class="gs-signatures">
+      {{#each signatures}}
+      <li data-index="{{index}}" class="{{#unless literate}}mark{{/unless}}">
+        {{#if literate}}
+        <span class="gs-sig" data-tooltip="{{name}}{{#if date}}, {{date}}{{/if}}">{{name}}</span>
+        {{else}}
+        <span class="gs-sig" data-tooltip="The mark of {{name}}, who cannot read{{#if date}}, {{date}}{{/if}}">✗</span>
+        <small>the mark of {{name}}</small>
+        {{/if}}
+        {{#if @root.isGM}}<a class="ds-ctl" data-action="removeSignature" data-tooltip="Strike this signature"><i class="fa-solid fa-xmark" inert></i></a>{{/if}}
+      </li>
+      {{else}}
+      <li class="ds-empty">No one has signed yet.</li>
+      {{/each}}
+    </ol>
+
+    {{#if signers.length}}
+    <div class="gs-sign">
+      {{#if gmSigner}}
+      <select class="gs-signer">{{#each signers}}<option value="{{id}}">{{name}}</option>{{/each}}</select>
+      <button type="button" class="ds-btn" data-action="sign"><i class="fa-solid fa-file-signature" inert></i> Sign</button>
+      {{else}}
+      {{#each signers}}
+      <button type="button" class="ds-btn" data-action="sign" data-actor="{{id}}"><img src="{{img}}" alt=""> Sign as {{name}}</button>
+      {{/each}}
+      {{/if}}
+    </div>
+    {{/if}}
+  </article>
+  <p class="ds-hint">Every new member signs, whether or not they can read it first; those without the Literate trait make their mark. Signing enrols the character on the roster.</p>
+</section>

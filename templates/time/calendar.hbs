@@ -1,0 +1,68 @@
+<div class="cal-shell">
+  <aside class="cal-year">
+    <header class="cal-year-head">
+      <span class="sc">Assartum</span>
+      <b class="blackletter">{{d.year}}</b>
+    </header>
+    {{#each seasons}}
+    <section class="cal-season">
+      <h3 class="ds-ink-label">{{name}}</h3>
+      {{#each weeks}}
+      <a class="cal-week {{#if selected}}selected{{/if}} {{#if current}}current{{/if}}" data-action="selectWeek" data-week="{{n}}">
+        <span class="cal-week-name">{{label}}{{#if sign}}<small>Sign of {{sign}}</small>{{/if}}</span>
+        <span class="cal-dawns">
+          {{#each days}}<i class="{{#if past}}past{{/if}} {{#if today}}today{{/if}} {{#if holiday}}holiday{{/if}} {{#if event}}event{{/if}}" {{#if event}}data-tooltip="{{tip}}"{{else}}inert{{/if}}></i>{{/each}}
+        </span>
+      </a>
+      {{/each}}
+    </section>
+    {{/each}}
+  </aside>
+
+  <main class="cal-detail">
+    <header class="cal-week-head">
+      <div>
+        <h2 class="blackletter">{{week.label}}</h2>
+        {{#if week.house}}<p class="cal-house">In the House of {{week.house}} {{week.rising}}{{#if week.sign}} · Under the Sign of {{week.sign}}{{/if}}</p>{{/if}}
+        {{#if week.keywords}}<p class="cal-keywords">{{week.keywords}}</p>{{/if}}
+      </div>
+      {{#unless (eq week.n d.week)}}<button type="button" class="ds-btn" data-action="today"><i class="fa-solid fa-location-crosshairs" inert></i> This week</button>{{/unless}}
+    </header>
+
+    {{#if week.signText}}<p class="cal-sign"><i class="fa-solid fa-star" inert></i> {{week.signText}}</p>{{/if}}
+    {{#if week.prayer}}<blockquote class="cal-prayer"><span class="sc">The Week’s Prayer.</span> {{week.prayer}}</blockquote>{{/if}}
+
+    <ol class="cal-days">
+      {{#each week.days}}
+      <li class="{{#if today}}today{{/if}} {{#if past}}past{{/if}}">
+        <div class="cal-day-head">
+          <span class="cal-day-n">{{n}}</span>
+          <b>{{name}}</b>
+          {{#if today}}<span class="cal-today">Today</span>{{/if}}
+          {{#if @root.isGM}}{{#unless today}}<a class="ds-ctl" data-action="setDate" data-doy="{{doy}}" data-tooltip="Set the date to this day"><i class="fa-solid fa-calendar-check" inert></i></a>{{/unless}}{{/if}}
+        </div>
+        {{#if scheduled.length}}
+        <div class="cal-scheduled">
+          {{#each scheduled}}<p class="{{#if gm}}gm{{/if}}"><i class="{{icon}}" inert></i> <b>{{title}}.</b> {{text}}{{#if gm}} <i class="fa-solid fa-eye-slash cal-gm" data-tooltip="Only you see this"></i>{{/if}}</p>{{/each}}
+        </div>
+        {{/if}}
+        <div class="cal-events">
+          <div class="cal-sun">{{#each day}}<p><i class="fa-solid fa-sun" inert></i> <b>{{heading}}</b> {{text}}</p>{{else}}{{#unless dayRecurring.length}}<p class="none"><i class="fa-solid fa-sun" inert></i> —</p>{{/unless}}{{/each}}
+            {{#each dayRecurring}}<p class="cal-recur {{#if gm}}gm{{/if}}" {{#if text}}data-tooltip="{{text}}"{{/if}}><i class="{{icon}}" inert></i> <b>{{label}}:</b> {{where}}{{#if gm}} <i class="fa-solid fa-eye-slash cal-gm" data-tooltip="Only you see this"></i>{{/if}}</p>{{/each}}</div>
+          <div class="cal-moon">{{#each night}}<p><i class="fa-solid fa-moon" inert></i> <b>{{heading}}</b> {{text}}</p>{{else}}{{#unless nightRecurring.length}}<p class="none"><i class="fa-solid fa-moon" inert></i> —</p>{{/unless}}{{/each}}
+            {{#each nightRecurring}}<p class="cal-recur {{#if gm}}gm{{/if}}" {{#if text}}data-tooltip="{{text}}"{{/if}}><i class="{{icon}}" inert></i> <b>{{label}}:</b> {{where}}{{#if gm}} <i class="fa-solid fa-eye-slash cal-gm" data-tooltip="Only you see this"></i>{{/if}}</p>{{/each}}</div>
+        </div>
+      </li>
+      {{/each}}
+    </ol>
+
+    {{#if week.weather.length}}
+    <h3 class="ds-ink-label">Weather</h3>
+    <ol class="cal-weather">
+      {{#each week.weather}}<li class="{{#if current}}current{{/if}}"><span class="n">{{n}}</span><div><b>{{heading}}</b> {{text}}</div></li>{{/each}}
+    </ol>
+    {{/if}}
+
+    {{#unless hasContent}}<p class="ds-hint">No calendar book is enabled: the weeks are only numbered. An extension can describe them (houses, star signs, weather, holidays).</p>{{/unless}}
+  </main>
+</div>

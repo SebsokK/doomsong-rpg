@@ -1,0 +1,75 @@
+<div class="wy-shell">
+  <aside class="wy-gods">
+    <h3 class="ds-ink-label">The Traitor Gods</h3>
+    <ol>
+      {{#each gods}}
+      <li class="wy-god {{#if active}}active{{/if}} {{#if ../locked}}locked{{/if}}" data-action="god" data-god="{{id}}">
+        <span class="wy-god-title">{{prefix}} <b class="blackletter">{{name}}</b></span>
+        {{#if villain}}<i class="wy-villain fa-solid fa-skull" data-tooltip="Their wycces become NPCs"></i>{{/if}}
+        {{#if colour}}<span class="wy-colour {{colour}}" data-tooltip="{{colour}} familiars"></span>{{/if}}
+      </li>
+      {{/each}}
+    </ol>
+  </aside>
+
+  <section class="wy-detail">
+    <header class="wy-head">
+      <img src="{{actor.img}}" alt="">
+      <div>
+        <h2 class="blackletter">{{actor.name}}</h2>
+        <span class="sc">{{#if avowed}}Already a wycce{{else}}Crafts a vow to a Traitor God{{/if}}</span>
+      </div>
+    </header>
+
+    {{#if god}}
+      <h2 class="wy-title blackletter">{{god.title}}</h2>
+      <p class="wy-vow"><span class="sc">Vow</span> <em>{{god.vow}}</em></p>
+      {{#if god.villain}}{{#unless avowed}}
+      <div class="wy-villain-box">
+        <p><i class="fa-solid fa-skull" inert></i> {{god.villain}}</p>
+        {{#if players}}<label class="wy-check"><input type="checkbox" name="takeSheet" {{checked choice.takeSheet}}> Take {{actor.name}} from {{players}} <small>(they keep a limited view of the character and its familiar)</small></label>{{/if}}
+      </div>
+      {{/unless}}{{/if}}
+      {{#unless avowed}}
+      <ul class="wy-gains">
+        {{#each god.traits}}<li><i class="fa-solid fa-feather" inert></i> The <b>{{this}}</b> trait</li>{{/each}}
+        {{#if god.ability}}<li><i class="fa-solid fa-paw" inert></i> The <b>{{god.ability}}</b> ability, level 1</li>{{/if}}
+        <li><i class="fa-solid fa-pen-nib" inert></i> <b>{{god.name}}</b> under Heresy, the vow under Vow</li>
+        {{#if god.counter}}<li><i class="fa-solid fa-virus" inert></i> {{god.counter.label}} starts at {{god.counter.start}}. <small>{{god.counter.text}}</small></li>{{/if}}
+      </ul>
+      {{#unless hasHex}}
+      <label class="wy-check"><input type="checkbox" name="hex" {{checked choice.hex}}> Also grant the <b>{{hexAbility}}</b> ability <small>(a wycce does not gain it automatically)</small></label>
+      {{/unless}}
+      {{/unless}}
+
+      {{#if god.noFamiliar}}
+        <p class="wy-note">{{god.name}}’s wycces have no familiar.</p>
+      {{else if familiar}}
+        <h3 class="ds-ink-label">Familiar</h3>
+        <p class="wy-familiar"><img src="{{familiar.img}}" alt=""> <b>{{familiar.name}}</b></p>
+      {{else}}
+        <h3 class="ds-ink-label">The Familiar</h3>
+        {{#if god.familiar.note}}<p class="wy-note wy-familiar-note"><i class="fa-solid fa-feather" inert></i> {{god.familiar.note}}</p>{{/if}}
+        <p class="wy-note">{{#if god.colourLabel}}{{god.colourLabel}}. {{/if}}{{#if anyBeast}}Any beast no other god favours; {{god.name}}’s favourites come first.{{else}}{{god.name}} chooses for their wycces.{{/if}} It shares its wycce’s toughness, wounds and death.</p>
+        <div class="wy-beasts">
+          {{#each beasts}}
+          <a class="wy-beast {{#if picked}}picked{{/if}} {{#if suggested}}suggested{{/if}}" data-action="beast" data-beast="{{id}}" data-tooltip="{{#if suggested}}Favoured by {{../god.name}}{{/if}}">
+            <img src="{{img}}" alt="">
+            <span>{{name}}</span>
+            {{#if stats}}<small>{{stats}}</small>{{/if}}
+          </a>
+          {{else}}
+          <p class="ds-empty">No beast was found in the compendia.</p>
+          {{/each}}
+        </div>
+        <label class="wy-name"><span class="sc">Its name</span> <input type="text" name="familiarName" value="{{choice.name}}" placeholder="{{actor.name}}’s familiar"></label>
+      {{/if}}
+    {{else}}
+      <p class="wy-note">Choose the Traitor God whose favour {{actor.name}} has attracted. Only the GM decides when a character may become a wycce.</p>
+    {{/if}}
+  </section>
+
+  <footer class="wy-footer">
+    <button type="button" class="wy-apply" data-action="apply" {{disabled (not ready)}}><i class="fa-solid fa-eye" inert></i> {{#if avowed}}Bind the familiar{{else}}Seal the vow{{/if}}</button>
+  </footer>
+</div>

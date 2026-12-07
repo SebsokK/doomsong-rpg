@@ -1,0 +1,29 @@
+<div class="hx-shell">
+  <p class="hx-intro">Choose a curse-like effect and weave it into a physical item. Whoever touches it must resist corruption or be <b>Hexed</b> for D6 days. A hex cannot be removed by mundane means and applies at most −2 to a check.</p>
+
+  <label class="hx-field"><span class="sc">The item</span>
+    <select name="itemId">
+      <option value="" {{#if newItem}}selected{{/if}}>A new item…</option>
+      {{#each items}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{name}}{{#if hexed}} (already hexed){{/if}}</option>{{/each}}
+    </select>
+  </label>
+  {{#if newItem}}
+  <label class="hx-field"><span class="sc">Its name</span><input type="text" name="newName" value="{{choice.newName}}" placeholder="A braided doll, a ring, a letter…"></label>
+  {{/if}}
+
+  <label class="hx-field hx-effect"><span class="sc">The curse</span>
+    <textarea name="effect" rows="3" placeholder="Their left eye clouds over (as Half-blind); every lie burns their tongue…">{{choice.effect}}</textarea>
+  </label>
+
+  <fieldset class="hx-boosts">
+    <legend class="sc">Difficulty {{base}}, +2 for each</legend>
+    {{#each boosts}}
+    <label><input type="checkbox" name="boosts.{{key}}" {{checked checked}}> {{label}}</label>
+    {{/each}}
+  </fieldset>
+
+  <footer class="hx-footer">
+    <span class="hx-diff">Resisted at <b>corruption, difficulty {{difficulty}}</b></span>
+    <button type="button" data-action="weave"><i class="fa-solid fa-hand-sparkles" inert></i> Weave the hex</button>
+  </footer>
+</div>

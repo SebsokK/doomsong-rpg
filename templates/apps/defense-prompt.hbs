@@ -1,0 +1,38 @@
+<div class="def-body">
+  <div class="duel">
+    <div>
+      <img class="pt" src="{{attacker.img}}" alt="">
+      <div class="nm">{{attacker.name}}</div>
+    </div>
+    <div class="mid">
+      <img src="{{cfg.ASSETS.attack}}" alt="">
+      <div class="atk sc">{{action}}</div>
+    </div>
+    <div>
+      <img class="pt" src="{{target.img}}" alt="">
+      <div class="nm">{{target.name}}<small>defends</small></div>
+    </div>
+  </div>
+
+  <h3 class="def-q blackletter">{{#if isAttack}}Dodge or block?{{else}}Dodge?{{/if}}</h3>
+
+  <div class="ds-footing big">
+    {{#each footing}}<a class="fs {{#if spent}}spent{{/if}}" data-action="setFooting" data-n="{{n}}" data-tooltip="Spend {{n}} footing">{{n}}</a>{{else}}<em>No footing left: you are prone.</em>{{/each}}
+  </div>
+  {{#if canBlock}}
+  <div class="def-opts">
+    <a class="ds-toggle {{#if block}}on{{/if}}" data-action="toggleBlock"><i class="fa-solid fa-shield"></i> Block with shield (+1)</a>
+  </div>
+  {{/if}}
+
+  <div class="ds-calc">
+    {{#each calc}}<div><b class="blackletter">{{value}}</b><span>{{label}}</span></div>{{/each}}
+    <div class="tot"><b class="blackletter">{{total}}</b><span>Difficulty</span></div>
+  </div>
+
+  <div class="def-btns">
+    <button type="button" data-action="take">Take it</button>
+    <button type="button" class="go" data-action="defend">Defend</button>
+  </div>
+  <div class="def-timer">The blow lands in <b>{{seconds}}</b> s.</div>
+</div>

@@ -1,0 +1,16 @@
+<div class="fp-body">
+  <p class="fp-intro">The session is over. Award 1xp to another player’s character for something bold or interesting they did, and say why.</p>
+  <div class="fp-pcs">
+    {{#each pcs}}
+    <button type="button" class="fp-pc {{#if chosen}}chosen{{/if}}" data-action="choose" data-id="{{id}}">
+      <img src="{{img}}" alt="">
+      <span>{{name}}</span>
+    </button>
+    {{/each}}
+  </div>
+  <textarea name="reason" rows="2" placeholder="What did they do?">{{reason}}</textarea>
+  <footer>
+    <button type="button" data-action="pass">Pass</button>
+    <button type="button" class="fp-bless" data-action="bless" {{disabled (not ready)}}><i class="fa-solid fa-sun" inert></i> Bless</button>
+  </footer>
+</div>

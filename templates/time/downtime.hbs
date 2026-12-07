@@ -1,0 +1,78 @@
+<div class="dt-shell">
+  <header class="dt-head">
+    <i class="fa-solid fa-campground" inert></i>
+    <div>
+      <h2 class="blackletter">Downtime</h2>
+      <span class="sc">{{d.dayName}}, {{phaseLabel}} · then {{nextLabel}}</span>
+    </div>
+    <div class="dt-head-actions">
+      {{#if canAskAny}}<button type="button" class="ds-btn" data-action="ask"><i class="fa-solid fa-paper-plane" inert></i> Ask the players</button>{{/if}}
+      {{#if waiting}}<span class="dt-waiting"><i class="fa-solid fa-hourglass-half fa-spin-pulse" inert></i> Waiting for the players…</span>{{/if}}
+    </div>
+  </header>
+
+  <div class="dt-scroll">
+    <p class="dt-intro">Each character sleeps and performs one task. Forgoing sleep makes their checks focused, but they will have to endure at dawn.</p>
+
+    <ol class="dt-rows">
+      {{#each rows}}
+      <li class="dt-row {{#unless task}}empty{{/unless}}">
+        <img class="dt-portrait" src="{{img}}" alt="">
+        <div class="dt-main">
+          <div class="dt-line">
+            <b class="dt-name">{{name}}</b>
+            {{#if player}}<span class="dt-player" style="--player: {{player.color}}">{{player.name}}</span>{{/if}}
+            {{#if statusLabel}}<span class="dt-status {{status}}">{{statusLabel}}</span>{{/if}}
+            {{#if exhausted}}<span class="dt-tag"><i class="fa-solid fa-bed" inert></i> Exhausted</span>{{/if}}
+            {{#if ateToday}}<span class="dt-tag fed"><i class="fa-solid fa-bowl-food" inert></i> Ate today</span>{{/if}}
+            {{#if endureLoss}}<span class="dt-tag"><i class="fa-solid fa-heart-crack" inert></i> −{{endureLoss}} max</span>{{/if}}
+          </div>
+          <div class="dt-line">
+            <select name="pc.{{actorId}}.task" class="dt-task">
+              <option value="">— Choose a task —</option>
+              {{#each tasks}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{label}}</option>{{/each}}
+            </select>
+            {{#if isHobby}}
+              {{#if conditions.length}}
+              <select name="pc.{{actorId}}.conditionId">{{#each conditions}}<option value="{{id}}" {{#if sel}}selected{{/if}}>Remove {{name}}</option>{{/each}}</select>
+              {{else}}<span class="dt-hint">No psychological condition to remove.</span>{{/if}}
+            {{/if}}
+            {{#if isSurgery}}
+              {{#if patients.length}}
+              <select name="pc.{{actorId}}.patientId">{{#each patients}}<option value="{{id}}" {{#if sel}}selected{{/if}}>Patient: {{name}}</option>{{/each}}</select>
+              {{else}}<span class="dt-hint">Nobody has an injury to treat.</span>{{/if}}
+            {{/if}}
+            {{#if isProject}}
+              <input type="text" name="pc.{{actorId}}.projectName" value="{{#if projectName}}{{projectName}}{{else}}{{project.name}}{{/if}}" placeholder="Project">
+              <input type="number" class="dt-days" name="pc.{{actorId}}.projectDays" value="{{#if (ne projectDays null)}}{{projectDays}}{{else}}{{project.days}}{{/if}}" min="0" placeholder="Days" data-tooltip="Days left for one competent person">
+            {{/if}}
+            {{#if hasDetail}}{{#unless isProject}}<input type="text" name="pc.{{actorId}}.detail" value="{{detail}}" placeholder="Details">{{/unless}}{{/if}}
+          </div>
+          {{#if taskHint}}<p class="dt-task-hint"><i class="{{taskIcon}}" inert></i> {{taskHint}}</p>{{/if}}
+        </div>
+        <div class="dt-needs">
+          <select name="pc.{{actorId}}.eat" class="dt-eat" {{#if @root.host}}disabled{{/if}} data-tooltip="Eating a ration">
+            <option value="">Does not eat</option>
+            <option value="host" {{#if (eq eat "host")}}selected{{/if}}>A meal provided</option>
+            {{#each rations}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{name}} ×{{quantity}}</option>{{/each}}
+          </select>
+          <label class="dt-forgo"><input type="checkbox" name="pc.{{actorId}}.forgo" {{checked forgo}}> Forgo sleep</label>
+        </div>
+      </li>
+      {{else}}
+      <li class="ds-empty">No characters.</li>
+      {{/each}}
+    </ol>
+  </div>
+
+  <footer class="dt-footer">
+    <label class="dt-check" data-tooltip="An inn or a host provides the meal and the camp"><input type="checkbox" name="host" {{checked host}}> Hosted: meals provided</label>
+    {{#if hasGuildhall}}<label class="dt-check" data-tooltip="{{#if guildhallBonuses.length}}{{#each guildhallBonuses}}{{this}}. {{/each}}{{else}}The party spends this downtime at the Guildhall.{{/if}}"><input type="checkbox" name="guildhall" {{checked guildhall}}> At the Guildhall</label>{{/if}}
+    <label class="dt-check"><input type="checkbox" name="advance" {{checked advance}}> Then move to {{nextLabel}}</label>
+    <span class="dt-summary">
+      {{#if cooks}}<span><i class="fa-solid fa-fire-burner" inert></i> A cooked meal</span>{{/if}}
+      {{#if camp}}<span><i class="fa-solid fa-campground" inert></i> A good camp</span>{{/if}}
+    </span>
+    <button type="button" class="dt-resolve" data-action="resolve" {{#unless ready}}disabled{{/unless}}><i class="fa-solid fa-moon" inert></i> Resolve the downtime</button>
+  </footer>
+</div>

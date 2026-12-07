@@ -1,0 +1,293 @@
+<div class="adv-shell">
+  <header class="adv-head">
+    <img src="{{actor.img}}" alt="">
+    <div class="adv-who">
+      <h1 class="blackletter">{{actor.name}}</h1>
+      {{#if actor.goal}}<small>Goal: {{actor.goal}}</small>{{/if}}
+    </div>
+    <div class="adv-xp">
+      <span class="sc">Experience</span>
+      <div class="adv-pips">{{#each pips}}<i class="{{#if filled}}f{{/if}}"></i>{{/each}}</div>
+      <b>{{xp}}<small>/10</small></b>
+    </div>
+  </header>
+
+  <div class="adv-body">
+    <nav class="adv-tasks">
+      <span class="sc">Downtime task</span>
+      {{#each tasks}}
+      <button type="button" class="{{#if active}}active{{/if}} {{#if locked}}locked{{/if}}" data-action="task" data-task="{{id}}" {{#if hint}}data-tooltip="{{hint}}"{{/if}}>
+        <i class="fa-solid {{icon}}" inert></i><span>{{label}}</span><small>{{cost}}</small>
+      </button>
+      {{/each}}
+    </nav>
+
+    <section class="adv-main">
+    {{#if done}}
+      <div class="adv-done">
+        <h2 class="blackletter">Done</h2>
+        <ul>{{#each flow.summary}}<li>{{{this}}}</li>{{/each}}</ul>
+        <button type="button" data-action="again"><i class="fa-solid fa-rotate-left" inert></i> Another task</button>
+      </div>
+    {{else if missing}}
+      <p class="adv-missing">The “{{missing}}” table was not found in the compendia: enable the module that provides it.</p>
+
+    {{else if (eq task "improve")}}
+      <h2 class="adv-title">Improve Ability</h2>
+      <p class="adv-rule">Spend {{cost}}xp to raise a non-occult ability to its next level, up to its maximum.</p>
+      <ol class="adv-list">
+        {{#each abilities}}
+        <li>
+          <img src="{{img}}" alt=""><span class="nm">{{name}}</span>
+          <span class="adv-level">{{#each pips}}<i class="{{#if filled}}f{{/if}}"></i>{{/each}}</span>
+          {{#if atMax}}<small class="adv-max">Highest level</small>
+          {{else}}<button type="button" data-action="improve" data-id="{{id}}" {{disabled (not canImprove)}}>Level {{level}} → {{next}} <small>{{../cost}}xp</small></button>{{/if}}
+        </li>
+        {{else}}
+        <li class="ds-empty">No ability to improve.</li>
+        {{/each}}
+      </ol>
+
+    {{else if (eq task "training")}}
+      <h2 class="adv-title">Combat Training</h2>
+      {{#if (eq flow.stage "start")}}
+        <p class="adv-rule">Roll a D6 on the Training table. Only worth it with at least {{costs.fluke}}xp.</p>
+        <label class="adv-check"><input type="checkbox" data-flow="partner" {{checked partner}}> Training with another character who also performs this task: roll twice on the combat training table and choose.</label>
+        <button type="button" class="adv-go" data-action="rollTraining"><i class="fa-solid fa-dice-six" inert></i> Roll on the Training table</button>
+      {{/if}}
+      <ol class="adv-rows small">
+        {{#each trainingRows}}<li class="{{#if rolled}}rolled{{/if}}"><span class="n">{{range}}</span><div>{{{html}}}</div></li>{{/each}}
+      </ol>
+      {{#if (eq flow.stage "setback")}}
+        <div class="adv-step">
+          <p>An accident. Take a condition to roll again, or stop here.</p>
+          <div class="adv-buttons">
+            {{#each setbacks}}<button type="button" data-action="setback" data-entry="{{uuid}}"><img src="{{img}}" alt=""> Take {{name}} and roll again</button>{{/each}}
+            <button type="button" data-action="accept">Stop here</button>
+          </div>
+        </div>
+      {{/if}}
+      {{#if (eq flow.stage "choose")}}
+        <div class="adv-step">
+          <p>Spend <b>{{cost}}xp</b> to roll on a combat training table{{#if partner}} (twice, with your partner){{/if}}.</p>
+          {{#unless affordable}}<p class="adv-warn">Not enough xp.</p>{{/unless}}
+          <div class="adv-buttons">
+            {{#each tables}}<button type="button" data-action="chooseTable" data-table="{{name}}" {{disabled (not ../affordable)}}>{{name}}</button>{{/each}}
+            <button type="button" data-action="accept">Don’t train</button>
+          </div>
+        </div>
+      {{/if}}
+      {{#if (eq flow.stage "result")}}{{> adv-result}}{{/if}}
+
+    {{else if (eq task "discovery")}}
+      <h2 class="adv-title">Discovery</h2>
+      {{#if (eq flow.stage "start")}}
+        <p class="adv-rule">Roll a D6 on the Discovery table. Only worth it with at least {{costs.discovery}}xp.</p>
+        <button type="button" class="adv-go" data-action="rollDiscovery"><i class="fa-solid fa-dice-six" inert></i> Roll on the Discovery table</button>
+      {{/if}}
+      <ol class="adv-rows small">
+        {{#each discoveryRows}}<li class="{{#if rolled}}rolled{{/if}}"><span class="n">{{range}}</span><div>{{{html}}}</div></li>{{/each}}
+      </ol>
+      {{#if (eq flow.stage "setback")}}
+        <div class="adv-step">
+          <p>Disheartening work. Take a condition to roll again, or stop here.</p>
+          <div class="adv-buttons">
+            {{#each setbacks}}<button type="button" data-action="setback" data-entry="{{uuid}}"><img src="{{img}}" alt=""> Take {{name}} and roll again</button>{{/each}}
+            <button type="button" data-action="accept">Stop here</button>
+          </div>
+        </div>
+      {{/if}}
+      {{#if (eq flow.stage "choose")}}
+        <div class="adv-step">
+          <p>{{#if epiphany}}An epiphany: choose any discovery, ignoring its requirements.{{else}}Choose a discovery whose requirements you meet.{{/if}} It costs <b>{{cost}}xp</b>.</p>
+          {{#unless affordable}}<p class="adv-warn">Not enough xp.</p>{{/unless}}
+          <div class="adv-discoveries">
+            {{#each discoveries}}
+            <div class="adv-disc {{#if ready}}ready{{/if}}">
+              <h3>{{label}}</h3>
+              <ul>
+                {{#each needs}}
+                <li class="{{#if met}}met{{/if}}">
+                  <i class="fa-solid {{#if met}}fa-check{{else}}fa-xmark{{/if}}" inert></i> {{label}}{{#if detail}} <small>({{detail}})</small>{{/if}}
+                  {{#if other}}<label><input type="checkbox" data-flow="{{other.key}}" {{checked other.checked}}> {{other.label}}</label>{{/if}}
+                  {{#if confirm}}<label><input type="checkbox" data-flow="{{confirm.key}}" {{checked confirm.checked}}> I have it</label>{{/if}}
+                  {{#if subject}}<select data-flow="subject">{{#each ../../subjects}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>{{/if}}
+                </li>
+                {{/each}}
+              </ul>
+              <button type="button" data-action="chooseTable" data-table="{{table}}" {{disabled (not ready)}}>Roll on {{table}}</button>
+            </div>
+            {{/each}}
+          </div>
+          <div class="adv-buttons"><button type="button" data-action="accept">Make no discovery</button></div>
+        </div>
+      {{/if}}
+      {{#if (eq flow.stage "result")}}{{> adv-result}}{{/if}}
+
+    {{else if (eq task "empower")}}
+      <h2 class="adv-title">Empower</h2>
+      {{#if avowed}}
+        <p class="adv-rule">
+          {{#if dawn}}<b>{{dawn.label}}.</b> At dawn, {{godTitle}} empowers you: this costs no xp.
+          {{else if god}}You are a wycce of <b>{{godTitle}}</b>. Empowering costs {{cost}}xp, in the god’s own way.
+          {{else}}Spend {{cost}}xp to empower your occult abilities. Write the Traitor God you worship under ‘Heresy’ on your sheet.{{/if}}
+          {{#if god}}<a class="adv-link" data-action="openGod"><i class="fa-solid fa-book-open" inert></i> Read their page</a>{{/if}}</p>
+        {{#unless dawn}}{{#unless affordable}}<p class="adv-warn">Not enough xp.</p>{{/unless}}{{/unless}}
+
+        {{#if (eq flow.stage "check")}}
+          <div class="adv-step">
+            <p class="sc">{{checkStage.label}}</p>
+            <p class="adv-note">Roll the {{checkStage.kind}} check (difficulty {{checkStage.difficulty}}) in the window that opened, then say how it went.</p>
+            <div class="adv-buttons">
+              <button type="button" data-action="checkOutcome" data-outcome="fail"><i class="fa-solid fa-xmark" inert></i> Failed</button>
+              <button type="button" class="adv-go" data-action="checkOutcome" data-outcome="success"><i class="fa-solid fa-check" inert></i> Success</button>
+              <button type="button" class="adv-go" data-action="checkOutcome" data-outcome="crit"><i class="fa-solid fa-crown" inert></i> Critical success</button>
+            </div>
+          </div>
+
+        {{else if (eq flow.stage "result")}}
+          <div class="adv-step">
+            {{#if lines.length}}<ul class="adv-lines">{{#each lines}}<li>{{{this}}}</li>{{/each}}</ul>{{/if}}
+            {{#if table}}
+            <p class="sc">{{table}}</p>
+            <div class="adv-result-text">{{{empowerResult.html}}}</div>
+            {{#if effects.length}}
+            <div class="adv-buttons adv-effects">
+              {{#each effects}}
+              <button type="button" class="{{#if must}}adv-go{{/if}} {{#if done}}done{{/if}}" data-action="empowerEffect" data-effect="{{id}}" {{disabled (or done wait)}}
+                {{#if wait}}data-tooltip="Resolve the rest of the result first"{{/if}}><i class="fa-solid {{#if done}}fa-check{{else}}{{icon}}{{/if}}" inert></i> {{label}}</button>
+              {{/each}}
+            </div>
+            {{/if}}
+            {{/if}}
+            {{#if offer.length}}
+            <div class="adv-buttons">
+              {{#each offer}}<button type="button" class="adv-go" data-action="gain" data-entry="{{entry}}" data-uses="{{uses}}" data-cost="{{cost}}">{{#if uses}}Roll uses of{{else if owned}}Level up{{else}}Gain{{/if}} {{name}}{{#if cost}} ({{cost}}xp){{/if}}</button>{{/each}}
+            </div>
+            {{/if}}
+            {{#if offerNote}}<p class="adv-note">{{offerNote}}</p>{{/if}}
+            {{#if picks}}
+              <h3 class="adv-sub">{{#if (eq picks.count 1)}}Choose one gain{{else}}Choose {{picks.count}} more gains{{/if}}</h3>
+              {{#if picks.level.length}}
+              <ol class="adv-list">
+                {{#each picks.level}}
+                <li><img src="{{img}}" alt=""><span class="nm">{{name}}</span><small>Level {{level}}{{#if max}} / {{max}}{{/if}}</small>
+                  <button type="button" data-action="empowerPick" data-id="{{id}}">+1 level</button></li>
+                {{/each}}
+              </ol>
+              {{/if}}
+              {{#if picks.gain.length}}
+              <div class="adv-gains">
+                {{#each picks.gain}}
+                <button type="button" class="adv-gain" data-action="empowerPick" data-entry="{{entry}}" data-uses="{{uses}}"><img src="{{img}}" alt=""> {{name}}{{#if uses}} <small>D6 uses</small>{{/if}}</button>
+                {{/each}}
+              </div>
+              {{/if}}
+            {{/if}}
+            <div class="adv-buttons"><button type="button" data-action="accept">{{#if effects.length}}Finish{{else}}Resolve it myself{{/if}}</button></div>
+          </div>
+
+        {{else}}
+          {{#if levelUp}}
+          <h3 class="adv-sub">Level up an occult ability you have{{#if levelUpHint}} <small>{{levelUpHint}}</small>{{/if}}</h3>
+          <ol class="adv-list">
+            {{#each occult}}
+            <li><img src="{{img}}" alt=""><span class="nm">{{name}}</span><small>Level {{level}}{{#if max}} / {{max}}{{/if}}</small>
+              {{#if atMax}}<small class="adv-max">Highest level</small>{{else}}<button type="button" data-action="levelOccult" data-id="{{id}}" {{disabled (not ../affordable)}}>+1 level{{#if ../cost}} <small>{{../cost}}xp</small>{{/if}}</button>{{/if}}</li>
+            {{else}}<li class="ds-empty">No occult ability yet.</li>{{/each}}
+          </ol>
+          {{/if}}
+
+          {{#if options.length}}
+          <h3 class="adv-sub">{{#if levelUp}}Or empower{{else}}Empower{{/if}} as {{god}} asks</h3>
+          <div class="adv-options">
+            {{#each options}}
+            <div class="adv-option">
+              <header><i class="{{#if icon}}{{icon}}{{else}}fa-solid fa-eye{{/if}}" inert></i><b>{{label}}</b>{{#if cost}}<small>{{cost}}xp</small>{{else}}<small>free</small>{{/if}}</header>
+              <p>{{{hintHTML}}}</p>
+              {{#if feedTargets}}
+              <label class="adv-field"><span>Feed</span>
+                <select data-flow="feedTarget"><option value="">—</option>{{#each feedTargets}}<option value="{{uuid}}" {{#if sel}}selected{{/if}}>{{name}}</option>{{/each}}</select>
+              </label>
+              {{#if ration}}<small class="adv-note">With one {{ration.name}} ({{ration.quantity}} carried).</small>{{/if}}
+              {{/if}}
+              {{#if why}}<small class="adv-warn">{{why}}</small>{{/if}}
+              {{#if markLabel}}
+              <label class="adv-field"><span>{{markLabel}}</span><input type="text" data-flow="markValue" value="{{markValue}}"></label>
+              {{/if}}
+              {{#if difficulty}}<small class="adv-note">Difficulty {{difficulty}} for you now.</small>{{/if}}
+              <div class="adv-buttons">
+                {{#if tableButtons}}
+                  {{#each tableButtons}}<button type="button" data-action="empowerOption" data-option="{{../id}}" data-table="{{this}}" {{disabled (not ../ready)}}><i class="fa-solid fa-dice-six" inert></i> {{this}}</button>{{/each}}
+                {{else}}
+                  <button type="button" class="adv-go" data-action="empowerOption" data-option="{{id}}" {{disabled (not ready)}}>{{label}}</button>
+                {{/if}}
+              </div>
+            </div>
+            {{/each}}
+          </div>
+          {{/if}}
+
+          {{#if empowerTables.length}}
+          <h3 class="adv-sub">{{#if dawn}}Roll on the table{{else if levelUp}}Or roll on {{god}}’s table{{else}}Roll on {{god}}’s table{{/if}}</h3>
+          <div class="adv-buttons">{{#each empowerTables}}<button type="button" data-action="empowerTable" data-table="{{this}}" {{disabled (not ../affordable)}}><i class="fa-solid fa-dice-six" inert></i> {{this}}</button>{{/each}}</div>
+          {{else if unknown}}{{#if god}}
+          <p class="adv-note">{{god}} has no empowerment table: their page says how they grant power.</p>
+          {{/if}}{{/if}}
+          {{#if note}}<p class="adv-note">{{note}}</p>{{/if}}
+        {{/if}}
+      {{else if plague}}
+        <p class="adv-rule"><i class="fa-solid fa-virus adv-plague" inert></i> You are afflicted with a disease: you may level up an occult ability of <b>{{plague.god}}</b> you already have, even without the Avowed trait. It costs {{cost}}xp.</p>
+        {{#unless affordable}}<p class="adv-warn">Not enough xp.</p>{{/unless}}
+        <ol class="adv-list">
+          {{#each plague.abilities}}
+          <li><img src="{{img}}" alt=""><span class="nm">{{name}}</span><small>Level {{level}}{{#if max}} / {{max}}{{/if}}</small>
+            {{#if atMax}}<small class="adv-max">Highest level</small>{{else}}<button type="button" data-action="levelOccult" data-id="{{id}}" {{disabled (not ../affordable)}}>+1 level <small>{{../cost}}xp</small></button>{{/if}}</li>
+          {{/each}}
+        </ol>
+      {{else if vowBroken}}
+        <p class="adv-rule">You broke your vow: you cannot empower your occult abilities until you atone.</p>
+      {{else}}
+        <p class="adv-rule">Only a character with the Avowed trait can empower occult abilities.</p>
+      {{/if}}
+
+    {{else if (eq task "learn")}}
+      <h2 class="adv-title">Learn from Another</h2>
+      <p class="adv-rule">Another character teaches you one of their non-occult abilities, or a trait at the GM’s discretion. You spend {{cost}}xp and gain it (an ability at level 1); your teacher spends {{teachCost}}xp. Neither of you can perform another task this downtime.</p>
+      {{#unless affordable}}<p class="adv-warn">Not enough xp.</p>{{/unless}}
+      <div class="adv-teachers">
+        {{#each teachers}}
+        <label class="adv-teacher {{#if selected}}selected{{/if}}"><input type="radio" name="teacher" value="{{id}}" data-flow="teacher" {{checked selected}}><img src="{{img}}" alt=""><span>{{name}}</span><small>{{xp}}xp</small></label>
+        {{else}}<p class="ds-empty">There is no other character.</p>{{/each}}
+      </div>
+      {{#if teacher}}
+        {{#unless teacher.canTeach}}<p class="adv-warn">{{teacher.name}} needs {{teachCost}}xp to teach.</p>{{/unless}}
+        <ol class="adv-list">
+          {{#each lessons}}
+          <li><img src="{{img}}" alt=""><span class="nm">{{name}}</span><small>{{kind}}</small>
+            <button type="button" data-action="learn" data-id="{{id}}" {{disabled (not (and ../affordable ../teacher.canTeach))}}>Learn <small>{{../cost}}xp</small></button></li>
+          {{else}}<li class="ds-empty">{{teacher.name}} has nothing to teach that you lack.</li>{{/each}}
+        </ol>
+      {{/if}}
+
+    {{else if (eq task "reflect")}}
+      <h2 class="adv-title">Self Reflection</h2>
+      <p class="adv-rule">If a recent event changed your character, tell the GM. If they agree, spend {{cost}}xp to gain or lose a relevant trait.</p>
+      {{#unless affordable}}<p class="adv-warn">Not enough xp.</p>{{/unless}}
+      <h3 class="adv-sub">Gain a trait</h3>
+      <div class="adv-inline">
+        <input type="text" name="reflectTrait" list="adv-traits-{{actor.name}}" placeholder="Trait name">
+        <datalist id="adv-traits-{{actor.name}}">{{#each traitNames}}<option value="{{this}}"></option>{{/each}}</datalist>
+        <button type="button" data-action="reflectGain" {{disabled (not affordable)}}>Gain <small>{{cost}}xp</small></button>
+      </div>
+      <h3 class="adv-sub">Or lose one</h3>
+      <ol class="adv-list">
+        {{#each ownTraits}}
+        <li><img src="{{img}}" alt=""><span class="nm">{{name}}</span>{{#if defining}}<small>Defining</small>{{/if}}
+          <button type="button" data-action="reflectRemove" data-id="{{id}}" {{disabled (not ../affordable)}}>Lose <small>{{../cost}}xp</small></button></li>
+        {{else}}<li class="ds-empty">No trait.</li>{{/each}}
+      </ol>
+    {{/if}}
+    </section>
+  </div>
+</div>

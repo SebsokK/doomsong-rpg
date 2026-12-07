@@ -1,0 +1,9 @@
+<nav class="tabs ds-tabs" aria-roledescription="Sheet sections">
+  {{#each tabs}}
+  <a class="{{cssClass}}" data-action="tab" data-group="{{group}}" data-tab="{{id}}">{{label}}</a>
+  {{/each}}
+  <a class="ds-doomed-flag {{#if doomed}}on{{/if}} {{#if isGM}}gm{{/if}}" {{#if isGM}}data-action="giveDoomcoin"{{/if}}
+     data-tooltip="{{#if doomed}}Doomed: holds the Doomcoin{{else if holder}}{{holder}} holds the Doomcoin{{else}}The GM holds the Doomcoin{{/if}}{{#if isGM}}. Click to {{#if doomed}}take it back{{else}}give it to {{actor.name}}{{/if}}.{{/if}}">
+    <img src="{{cfg.ASSETS.crest}}" alt="" inert>{{#if doomed}}<span inert>Doomed</span>{{/if}}
+  </a>
+</nav>
