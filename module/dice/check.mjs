@@ -5,13 +5,16 @@
 
 /**
  * Is a check daunting or trivial?
+ * An [attack] is never trivial: how far over it rolls matters, so it is always rolled (the designer, on the
+ * official Discord). It can be daunting.
  * @param {number} difficulty
  * @param {number} modifier
+ * @param {string} [kind]   Key of CONFIG.DOOMSONG.CHECKS
  * @returns {""|"daunting"|"trivial"}
  */
-export function autoResult(difficulty, modifier) {
+export function autoResult(difficulty, modifier, kind) {
   if ( (6 + modifier) < difficulty ) return "daunting";
-  if ( difficulty <= modifier ) return "trivial";
+  if ( (difficulty <= modifier) && (kind !== "attack") ) return "trivial";
   return "";
 }
 
@@ -36,7 +39,7 @@ export function autoResult(difficulty, modifier) {
 export async function performCheck({ actor = null, kind = "standard", title, subtitle, difficulty, difficultyParts = [],
   modifierParts = [], modifier = 0, mode = "standard", target = null, attack = {}, messageMode, extra = {} } = {}) {
   const cfg = CONFIG.DOOMSONG;
-  const auto = autoResult(difficulty, modifier);
+  const auto = autoResult(difficulty, modifier, kind);
   const rolls = [];
   let dice = [];
   let kept = null;

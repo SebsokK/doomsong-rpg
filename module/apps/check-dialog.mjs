@@ -204,7 +204,7 @@ export default class CheckDialog extends HandlebarsApplicationMixin(ApplicationV
     const target = this.target;
     const difficulty = this.difficulty;
     const modifier = this.modifier();
-    const auto = autoResult(difficulty.value, modifier.value);
+    const auto = autoResult(difficulty.value, modifier.value, this.kind);
     const isNpc = this.actor?.type === "npc";
 
     // Modifier grid
