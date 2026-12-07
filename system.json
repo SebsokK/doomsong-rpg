@@ -2,13 +2,13 @@
   "id": "doomsong-rpg",
   "title": "Doomsong",
   "description": "An unofficial game system for playing Doomsong, the grim dark-ages roleplaying game, in Foundry Virtual Tabletop. Checks and the Doomcoin, special checks, the act-by-act combat round, character sheets and book-style NPC statblocks.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "authors": [
     { "name": "SebsokK", "url": "https://github.com/SebsokK" }
   ],
   "url": "https://github.com/SebsokK/doomsong-rpg",
   "manifest": "https://github.com/SebsokK/doomsong-rpg/releases/latest/download/system.json",
-  "download": "https://github.com/SebsokK/doomsong-rpg/releases/download/v0.1.1/doomsong-rpg.zip",
+  "download": "https://github.com/SebsokK/doomsong-rpg/releases/download/v0.1.2/doomsong-rpg.zip",
   "readme": "https://github.com/SebsokK/doomsong-rpg/blob/main/README.md",
   "license": "LICENSE",
   "media": [

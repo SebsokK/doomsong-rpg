@@ -273,7 +273,8 @@ export default class LifePathWizard extends HandlebarsApplicationMixin(Applicati
     let n = 0;
     return text.replace(LifePathWizard.TOKEN, (match, type, arg = "", label) => {
       const id = `${key}_${n++}`;
-      const done = visit.done?.[id];
+      // Signing on any page signs for good: a later page's offer to sign shows as done
+      const done = visit.done?.[id] || ((type === "sign") && this.state?.complete);
       const text = label ?? this.#defaultLabel(type, arg, data);
       const classes = ["lp-tok", `lp-t-${type}`];
       if ( done ) classes.push("done");
@@ -447,7 +448,7 @@ export default class LifePathWizard extends HandlebarsApplicationMixin(Applicati
     const id = target.dataset.arg || target.dataset.path;
     if ( !data.byId[id] ) return ui.notifications.error(`Unknown life path “${id}”.`);
     const state = this.#draft();
-    if ( state.complete ) return;
+    // Signing does not close the journey: a campaign book's Start Your Adventure pages may still follow
     state.visits.push({ path: id });
     await this.#save(state);
     this.element.querySelector(".lp-page")?.scrollTo({ top: 0 });
@@ -648,8 +649,9 @@ export default class LifePathWizard extends HandlebarsApplicationMixin(Applicati
         return true;
       }
       case "sign": {
+        // A campaign page may offer to sign again: announce the new member only once
+        if ( !state.complete ) await this.#announce();
         state.complete = true;
-        await this.#announce();
         // Sign the contract of the guild (the one they belong to, the only one, or one the user chooses)
         const guild = await guilds.sign(actor);
         if ( guild ) state.guild = guild.uuid;

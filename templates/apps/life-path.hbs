@@ -98,7 +98,7 @@
     </section>
     {{/if}}
 
-    {{#if complete}}
+    {{#if (and complete (not paths.length))}}
     <section class="lp-joined">
       {{#unless path.img}}<img src="{{assets.crossroads}}" alt="">{{/unless}}
       <p class="blackletter">Welcome to the Guild</p>
