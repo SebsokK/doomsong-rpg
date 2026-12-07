@@ -161,6 +161,12 @@ Hooks.once("init", () => {
   });
   document.body.classList.toggle("ds-ink-icons", game.settings.get(SYSTEM_ID, "inkIcons"));
 
+  // With no active scene Foundry hides the canvas and leaves the page empty: show the Doomsong landing page there
+  // (the canvas covers it again as soon as a scene is active). The route keeps a host's URL prefix.
+  const landing = foundry.utils.getRoute(`${SYSTEM_PATH}/assets/doomsongbg.webp`);
+  document.body.style.setProperty("--ds-landing", `url("${landing}")`);
+  document.body.classList.add("ds-landing");
+
   time.registerSettings();
   trackers.registerSettings();
   familiars.registerBond();

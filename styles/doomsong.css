@@ -2383,3 +2383,26 @@ a.ds-check.ds-check-disease i { color: #6f7f2a; }
 :where(body.ds-ink-icons) :where(.doomsong, .chat-message, .directory-list, .compendium-directory, .ds-item-tooltip) img:where([src^="icons/"]) {
   filter: grayscale(1) sepia(.18) contrast(1.25) brightness(.96);
 }
+
+/* ============================================================
+   Landing page: shown behind the hidden canvas when no scene is active (image set in doomsong.mjs)
+   ============================================================ */
+/* The picture sits in the middle at a comfortable size (--ds-landing-size of the screen), its edges fading into
+   a paper tone taken from the picture itself, so the title stays clear of the sidebar, chat and hotbar */
+body.game.ds-landing { --ds-landing-size: 76; background: #cecdca; }
+body.game.ds-landing::before {
+  content: "";
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(calc(var(--ds-landing-size) * 1vw), calc(var(--ds-landing-size) * 1.778vh));
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
+  z-index: var(--z-index-background);
+  background: var(--ds-landing) center / cover no-repeat;
+  /* Each edge fades out like a worn print */
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent),
+              linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+  mask-composite: intersect;
+  pointer-events: none;
+}

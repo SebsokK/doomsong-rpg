@@ -11,6 +11,8 @@ from a separate module that the user provides.
 - **`assets/ui/` and `assets/dice/`:** the crest, skull, attack, dagger, shield, borders, foliage, Sign of the
   Crossroads, die faces and act dice come from the **Doomsong** system for Foundry VTT by **WHITESPINE**
   (<https://github.com/whitespine/doomsong>). They are used as authorized for that system.
+- **`assets/doomsongbg.webp`:** the landing page shown when no scene is active. It was provided by the project's
+  Game Master.
 - **`docs/`:** the README banner and screenshot were provided by the project's Game Master. They are not part of
   the installed system.
 - **`assets/setup/`:** the setup banner is composed from those images and the fonts below.

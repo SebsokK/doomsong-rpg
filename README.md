@@ -41,6 +41,7 @@ contains the rules engine only: short rule summaries and page references, but no
 - A **limited view** (portrait, name and description) for players who may only glimpse a sheet.
 - **Ink-style icons:** Foundry's painted icons shown in black and white, like the book's woodcuts. This is a client
   setting.
+- **Landing page:** a Doomsong woodcut title page in place of Foundry's empty screen when no scene is active.
 
 ### Combat
 - The **Act Board**:
