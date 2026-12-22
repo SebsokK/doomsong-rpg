@@ -150,6 +150,14 @@ Hooks.once("init", () => {
     type: Boolean,
     default: true
   });
+  game.settings.register(SYSTEM_ID, "lifePathBiography", {
+    name: "Life Paths write the Biography",
+    hint: "Each path a character follows adds a line to their Biography: what befell them and what they gained. Lines the player has edited or deleted are left alone.",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
+  });
   game.settings.register(SYSTEM_ID, "inkIcons", {
     name: "Ink-style icons",
     hint: "Show Foundry's painted icons in black and white, like the book's woodcuts (sheets, chat, item and compendium lists).",

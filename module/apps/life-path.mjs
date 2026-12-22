@@ -129,9 +129,17 @@ export default class LifePathWizard extends HandlebarsApplicationMixin(Applicati
     return this.actor.getFlag(SYSTEM_ID, LifePathWizard.FLAG) ?? null;
   }
 
-  /** Save the progress. */
-  async #save(state) {
-    await this.actor.setFlag(SYSTEM_ID, LifePathWizard.FLAG, state);
+  /**
+   * Save the progress, and the Biography lines it writes, in one update.
+   * @param {object} state
+   * @param {object} [options]
+   * @param {object[]} [options.remove]   Visits left behind, whose lines go if the player has not edited them.
+   */
+  async #save(state, { remove = [] } = {}) {
+    const update = { [`flags.${SYSTEM_ID}.${LifePathWizard.FLAG}`]: state };
+    const biography = await this.#writeBiography(state, remove);
+    if ( biography !== null ) update["system.biography"] = biography;
+    await this.actor.update(update);
     return this.render();
   }
 
@@ -243,14 +251,20 @@ export default class LifePathWizard extends HandlebarsApplicationMixin(Applicati
   /** Grant lines: an optional label before the first "|". */
   #grants(lines, prefix, render) {
     return (lines ?? []).map((line, i) => {
-      const bar = line.indexOf("|");
-      const brace = line.indexOf("{");
-      const labelled = (bar > -1) && ((brace === -1) || (bar < brace));
-      return {
-        label: labelled ? line.slice(0, bar).replace(/([^.?!])$/, "$1.") : "",
-        text: render(labelled ? line.slice(bar + 1) : line, `${prefix}${i}`)
-      };
+      const { label, text } = LifePathWizard.#splitGrant(line);
+      return { label, text: render(text, `${prefix}${i}`) };
     });
+  }
+
+  /** A grant line's label (before a "|" that comes ahead of any effect) and text. */
+  static #splitGrant(line) {
+    const bar = line.indexOf("|");
+    const brace = line.indexOf("{");
+    const labelled = (bar > -1) && ((brace === -1) || (bar < brace));
+    return {
+      label: labelled ? line.slice(0, bar).replace(/([^.?!])$/, "$1.") : "",
+      text: labelled ? line.slice(bar + 1) : line
+    };
   }
 
   /** The die faces each row of a table covers. */
@@ -448,8 +462,9 @@ export default class LifePathWizard extends HandlebarsApplicationMixin(Applicati
     const id = target.dataset.arg || target.dataset.path;
     if ( !data.byId[id] ) return ui.notifications.error(`Unknown life path “${id}”.`);
     const state = this.#draft();
-    // Signing does not close the journey: a campaign book's Start Your Adventure pages may still follow
-    state.visits.push({ path: id });
+    // Signing does not close the journey: a campaign book's Start Your Adventure pages may still follow.
+    // A path chosen in the Paths box (not named by a row) brings its blurb into the Biography.
+    state.visits.push(target.dataset.arg ? { path: id } : { path: id, chosen: true });
     await this.#save(state);
     this.element.querySelector(".lp-page")?.scrollTo({ top: 0 });
   }
@@ -460,14 +475,16 @@ export default class LifePathWizard extends HandlebarsApplicationMixin(Applicati
     if ( state.visits.length < 2 ) return;
     const data = await LifePathWizard.load();
     const from = data.byId[state.visits.at(-1).path]?.name;
+    const line = this.#lines([state.visits.at(-1)]).length
+      ? " Its line in the Biography is taken out." : "";
     const ok = await DialogV2.confirm({
       window: { title: "Go back a step" },
-      content: `<p>Return to the previous path? Anything gained on <strong>${from}</strong> stays on the sheet: remove it there if needed.</p>`
+      content: `<p>Return to the previous path? Anything gained on <strong>${from}</strong> stays on the sheet: remove it there if needed.${line}</p>`
     });
     if ( !ok ) return;
-    state.visits.pop();
+    const left = state.visits.pop();
     state.complete = false;
-    return this.#save(state);
+    return this.#save(state, { remove: [left] });
   }
 
   /** The sheet entries the Life Paths write, by field, as the restart dialog names them. */
@@ -492,7 +509,10 @@ export default class LifePathWizard extends HandlebarsApplicationMixin(Applicati
       : []);
     const written = sheet.filter(({ field, value }) => (foundry.utils.getProperty(source, field) ?? "") !== value);
     const labels = written.map(w => LifePathWizard.SHEET_FIELDS[w.field]).filter(Boolean);
-    const changed = created.length || written.length;
+    // The Biography lines the player has not edited
+    const visits = state.visits ?? [];
+    if ( this.#lines(visits).length ) labels.push("Biography");
+    const changed = created.length || labels.length;
     const lines = [];
     if ( created.length ) lines.push(`${created.length} item${created.length > 1 ? "s" : ""} gained`);
     if ( labels.length ) lines.push(`${labels.join(", ")} written on the sheet`);
@@ -509,7 +529,10 @@ export default class LifePathWizard extends HandlebarsApplicationMixin(Applicati
     if ( !remove || (remove === "cancel") ) return;
     if ( remove === "remove" ) {
       if ( created.length ) await this.actor.deleteEmbeddedDocuments("Item", created);
-      if ( written.length ) await this.actor.update(Object.fromEntries(written.map(w => [w.field, w.value])));
+      const update = Object.fromEntries(written.map(w => [w.field, w.value]));
+      const biography = await this.#writeBiography(null, visits);
+      if ( biography !== null ) update["system.biography"] = biography;
+      if ( !foundry.utils.isEmpty(update) ) await this.actor.update(update);
     }
     await this.actor.unsetFlag(SYSTEM_ID, LifePathWizard.FLAG);
     return this.render();
@@ -554,7 +577,9 @@ export default class LifePathWizard extends HandlebarsApplicationMixin(Applicati
         let name = arg;
         if ( name === "?" ) name = await this.#ask(type === "ability" ? "Which ability?" : "Which trait?", "Name");
         if ( !name ) return false;
-        return this.#gainItem(state, type, name);
+        await this.#gainItem(state, type, name);
+        // Remember a name the player typed, for the Biography
+        return arg === "?" ? name : true;
       }
       case "gear": {
         let { name, qty, base } = this.#parseGear(arg);
@@ -568,7 +593,8 @@ export default class LifePathWizard extends HandlebarsApplicationMixin(Applicati
         }
         const row = target.closest(".lp-row");
         const description = row ? `<p>${row.querySelector(".lp-text")?.innerText ?? ""}</p>` : "";
-        return this.#gainGear(state, name, qty, base, description);
+        await this.#gainGear(state, name, qty, base, description);
+        return this.#parseGear(arg).name === "?" ? name : true;
       }
       case "toughness":
       case "footing": {
@@ -597,7 +623,7 @@ export default class LifePathWizard extends HandlebarsApplicationMixin(Applicati
         if ( !value ) return false;
         this.#remember(state, `system.details.${field}`);
         await actor.update({ [`system.details.${field}`]: value });
-        return true;
+        return arg === "?" ? value : true;
       }
       case "note": {
         this.#remember(state, "system.notes");
@@ -646,7 +672,7 @@ export default class LifePathWizard extends HandlebarsApplicationMixin(Applicati
         this.#remember(state, "name");
         this.#remember(state, "prototypeToken.name");
         await actor.update({ name, "prototypeToken.name": name });
-        return true;
+        return name;
       }
       case "sign": {
         // A campaign page may offer to sign again: announce the new member only once
@@ -659,6 +685,221 @@ export default class LifePathWizard extends HandlebarsApplicationMixin(Applicati
       }
     }
     return false;
+  }
+
+  /* -------------------------------------------- */
+  /*  Biography                                   */
+  /* -------------------------------------------- */
+
+  /*
+   * Each path followed writes one paragraph in the Biography, marked `data-life-path` with an id kept in its visit
+   * (`visit.bio`: the id, the text last written, the parts it held). The paragraph is made again from the visit at
+   * every save, so a row rolled again or picked instead shows as it stands. The player's text comes first:
+   * a paragraph they edited (or split in two) is only added to, one they deleted is not written again.
+   */
+
+  /** Whitespace-insensitive text, to tell whether the player edited a line. */
+  static #plainText(text) {
+    return (text ?? "").replace(/\s+/g, " ").trim();
+  }
+
+  /**
+   * Write the Biography lines of the visits, and take out those of visits left behind.
+   * Changes `visit.bio` in the state given, which is then saved with it.
+   * @param {object|null} state
+   * @param {object[]} remove    Visits whose lines go, unless the player edited them.
+   * @returns {Promise<string|null>}   The new Biography, or null when it does not change.
+   */
+  async #writeBiography(state, remove = []) {
+    if ( !("biography" in this.actor.system) ) return null;
+    const write = !!state && game.settings.get(SYSTEM_ID, "lifePathBiography");
+    if ( !write && !remove.length ) return null;
+    const data = await LifePathWizard.load();
+    // A template parses without loading images or running anything
+    const doc = document.createElement("template");
+    doc.innerHTML = this.actor.system.biography ?? "";
+    const before = doc.innerHTML;
+    for ( const p of this.#lines(remove, doc.content) ) p.remove();
+    if ( write ) state.visits.forEach((visit, i) => this.#writeLine(doc.content, state, i, data));
+    return doc.innerHTML === before ? null : doc.innerHTML;
+  }
+
+  /**
+   * The paragraphs of these visits that the player has not edited.
+   * @param {object[]} visits
+   * @param {DocumentFragment} [root]   The Biography parsed; the actor's own by default.
+   * @returns {HTMLElement[]}
+   */
+  #lines(visits, root) {
+    if ( !root ) {
+      if ( !("biography" in this.actor.system) ) return [];
+      const doc = document.createElement("template");
+      doc.innerHTML = this.actor.system.biography ?? "";
+      root = doc.content;
+    }
+    return visits.flatMap(visit => {
+      const bio = visit?.bio;
+      if ( !bio?.id || bio.edited ) return [];
+      const found = root.querySelectorAll(`p[data-life-path="${bio.id}"]`);
+      if ( found.length !== 1 ) return [];
+      const same = LifePathWizard.#plainText(found[0].textContent) === LifePathWizard.#plainText(bio.text);
+      return same ? [found[0]] : [];
+    });
+  }
+
+  /** Write or bring up to date the paragraph of one visit. */
+  #writeLine(root, state, index, data) {
+    const visit = state.visits[index];
+    const parts = this.#lineParts(state, index, data);
+    if ( !parts ) return;
+    const all = [...parts.rows, ...parts.gains, ...parts.sheet];
+    const bio = visit.bio ??= {};
+    if ( bio.gone ) return;
+
+    // A new line, at the end
+    if ( !bio.id ) {
+      bio.id = foundry.utils.randomID();
+      const p = document.createElement("p");
+      p.dataset.lifePath = bio.id;
+      p.innerHTML = this.#lineHTML(parts);
+      root.append(p);
+      Object.assign(bio, { text: p.textContent, parts: all });
+      return;
+    }
+
+    const found = root.querySelectorAll(`p[data-life-path="${bio.id}"]`);
+    if ( !found.length ) {
+      bio.gone = true; // The player deleted it
+      return;
+    }
+    const p = found[found.length - 1];
+    bio.edited ||= (found.length > 1)
+      || (LifePathWizard.#plainText(p.textContent) !== LifePathWizard.#plainText(bio.text));
+
+    // Untouched: written again as it stands
+    if ( !bio.edited ) {
+      p.innerHTML = this.#lineHTML(parts);
+      Object.assign(bio, { text: p.textContent, parts: all });
+      return;
+    }
+
+    // Edited: only what is new goes at its end
+    const known = new Set(bio.parts ?? []);
+    const fresh = { rows: [], gains: [], sheet: [] };
+    for ( const key of Object.keys(fresh) ) fresh[key] = parts[key].filter(part => !known.has(part));
+    const added = this.#lineHTML({ ...fresh, head: null, blurb: null });
+    if ( !added ) return;
+    p.insertAdjacentHTML("beforeend", ` ${added}`);
+    bio.parts = [...known, ...fresh.rows, ...fresh.gains, ...fresh.sheet];
+  }
+
+  /** A paragraph's HTML: the path, its blurb, the rows that befell, what was gained and written. */
+  #lineHTML({ head, blurb, rows, gains, sheet }) {
+    const html = [];
+    if ( head ) html.push(`<strong>${head}.</strong>`);
+    if ( blurb ) html.push(`<em>${blurb}</em>`);
+    html.push(...rows);
+    if ( gains.length ) html.push(`<em>Gained:</em> ${gains.join(", ")}.`);
+    html.push(...sheet);
+    return html.join(" ");
+  }
+
+  /**
+   * What a visit writes: the rows rolled or picked, the trait chosen and the effects applied, in order.
+   * @returns {{head: string, blurb: string|null, rows: string[], gains: string[], sheet: string[]}|null}
+   */
+  #lineParts(state, index, data) {
+    const visit = state.visits[index];
+    const path = data.byId[visit.path];
+    if ( !path ) return null;
+    const plain = text => (text ?? "").replace(LifePathWizard.TOKEN,
+      (match, type, arg = "", label) => label ?? this.#defaultLabel(type, arg, data)).trim();
+    const blurb = visit.chosen
+      ? (data.byId[state.visits[index - 1]?.path]?.paths ?? []).find(([id]) => id === visit.path)?.[1] ?? null
+      : null;
+
+    // The rows that befell: the one picked, or every one rolled
+    const rows = [];
+    (path.tables ?? []).forEach((table, t) => {
+      const picked = visit.picked?.[t];
+      const hits = (picked ?? null) !== null ? [picked] : (visit.rolls?.[t] ?? []).map(r => r.result);
+      for ( const i of new Set(hits) ) {
+        const row = table.results[i];
+        if ( !row ) continue;
+        const bar = row.indexOf("|");
+        const [title, text] = bar > -1 ? [row.slice(0, bar), row.slice(bar + 1)] : ["", row];
+        rows.push(title ? `<strong>${title}.</strong> ${plain(text)}` : plain(text));
+      }
+    });
+
+    // The trait chosen, then the effects applied, as they were clicked
+    const gains = [];
+    const sheet = [];
+    if ( (visit.trait ?? null) !== null ) {
+      const choice = path.traits?.[visit.trait];
+      if ( choice ) gains.push(...(Array.isArray(choice) ? choice : [choice]));
+    }
+    const texts = this.#texts(path);
+    for ( const [key, done] of Object.entries(visit.done ?? {}) ) {
+      if ( !done ) continue;
+      const cut = key.lastIndexOf("_");
+      const match = [...(texts[key.slice(0, cut)] ?? "").matchAll(LifePathWizard.TOKEN)][Number(key.slice(cut + 1))];
+      if ( !match ) continue;
+      const [, type, arg = ""] = match;
+      const typed = typeof done === "string" ? done : null;
+      const value = typed ?? arg;
+      switch ( type ) {
+        case "trait":
+        case "trade":
+        case "defining":
+        case "ability":
+          if ( value !== "?" ) gains.push(value);
+          break;
+        case "gear": {
+          const { name, qty } = this.#parseGear(arg);
+          const label = typed ?? name;
+          if ( label !== "?" ) gains.push(Number.isInteger(qty) && (qty > 1) ? `${label} ×${qty}` : label);
+          break;
+        }
+        case "toughness":
+        case "footing":
+        case "xp":
+          gains.push(this.#defaultLabel(type, arg, data));
+          break;
+        case "fillpockets":
+          gains.push("a coinpurse");
+          break;
+        case "losepurse":
+          sheet.push("Lost every coinpurse.");
+          break;
+        case "goal":
+        case "vow":
+        case "heresy":
+          sheet.push(`${type.capitalize()}: ‘${value}’.`);
+          break;
+        case "birthname":
+          sheet.push(`Birth name: ${value}.`);
+          break;
+        case "nickname":
+          if ( typed ) sheet.push(`Known as ${typed}.`);
+          break;
+      }
+    }
+    return { head: path.name, blurb, rows, gains, sheet };
+  }
+
+  /** The texts of a path by the keys their effects are remembered under (see _prepareContext). */
+  #texts(path) {
+    const texts = { intro: path.intro, choice: path.choice, after: path.after };
+    (path.notes ?? []).forEach((note, i) => texts[`n${i}`] = note);
+    (path.grants ?? []).forEach((line, i) => texts[`g${i}`] = LifePathWizard.#splitGrant(line).text);
+    (path.grantsAfter ?? []).forEach((line, i) => texts[`ga${i}`] = LifePathWizard.#splitGrant(line).text);
+    (path.tables ?? []).forEach((table, t) => {
+      texts[`t${t}p`] = table.prompt;
+      texts[`t${t}f`] = table.footer;
+      table.results.forEach((row, i) => texts[`t${t}r${i}`] = row.includes("|") ? row.slice(row.indexOf("|") + 1) : row);
+    });
+    return texts;
   }
 
   /* -------------------------------------------- */

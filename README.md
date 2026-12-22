@@ -74,7 +74,8 @@ contains the rules engine only: short rule summaries and page references, but no
 - Hexes, and secret empowerment cards shown only to the GM and the player.
 
 ### Character creation and tools
-- A **Life Path** wizard that walks through character creation step by step.
+- A **Life Path** wizard that walks through character creation step by step, and writes each path followed into
+  the character's Biography (what befell them, what they gained) without touching the lines the player has edited.
 - A **statblock importer**: paste a statblock from a PDF, check the preview, get an NPC.
 - **Campaign tools:**
   - Guildhall construction sites and facilities, and Guild Roles with their tasks;
